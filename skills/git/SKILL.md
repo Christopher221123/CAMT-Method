@@ -1,0 +1,36 @@
+---
+name: git
+description: Dice qué toca hacer en git en cada momento (commit, push, pull o merge) y qué ramas y worktrees ya se pueden borrar. Úsala cuando la persona pregunte qué sigue, si ya puede unir o borrar algo, cómo guardar su trabajo, o al terminar una tarea o una spec.
+---
+
+# Qué hacer ahora en git
+
+1. Ejecuta `git fetch --prune` para conocer el estado real de GitHub.
+2. Ejecuta:
+
+   ```bash
+   /usr/bin/python3 "${CLAUDE_PLUGIN_ROOT}/camt/pasos.py"
+   ```
+
+3. Dile **un solo paso**: el siguiente. Si pregunta por todas las ramas, resúmelas en una tabla con qué hacer y si puede borrar la carpeta y la rama.
+
+## Cómo explicarlo
+
+- **Commit:** propón los archivos que van juntos y el mensaje, listo para copiar. Si hay cambios de dos temas, propón dos commits.
+- **Push:** después de cada commit que quiera conservar, y siempre antes de borrar algo.
+- **Merge:** solo cuando las tareas estén terminadas, las pruebas pasen y la persona lo haya probado. Pregúntale si ya lo probó.
+- **Borrar:** en este orden: merge, push de `main`, carpeta y rama. Nunca digas que se puede borrar si el programa dice que no.
+
+Explica cada palabra la primera vez que salga, en una frase. Da los pasos con los nombres de los botones de su aplicación:
+
+| Sistema | Aplicación |
+|---|---|
+| Windows y macOS | GitHub Desktop 3.6 o superior, que ya maneja worktrees |
+| Linux (Arch) | Desktop Plus: `yay -S desktop-plus-bin` |
+
+Si no sabes cómo se llama un botón en su versión, dilo y describe la acción.
+
+## Límites
+
+- Los commits, push, merge y borrados los hace la persona. Tú sí puedes crear ramas y worktrees.
+- El programa sabe si una rama ya está unida, no si funciona bien.

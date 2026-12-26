@@ -1,0 +1,6 @@
+{
+  "name": "camt",
+  "displayName": "CAMT Method",
+  "description": "Inicia proyectos con Pixi y Spec-Driven Development, y los cuida con hooks",
+  "author": { "name": "Christopher221123" }
+}

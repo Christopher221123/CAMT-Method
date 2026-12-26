@@ -1,0 +1,11 @@
+[workspace]
+name = "{{identificador}}"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-arm64"]
+version = "0.1.0"
+
+# Las herramientas del proyecto se añaden cuando el plan de la primera spec las decida.
+[dependencies]
+spec-kit = "==1.5.1"
+
+[tasks]

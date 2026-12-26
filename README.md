@@ -1,0 +1,294 @@
+<div align="center">
+
+# CAMT Method
+
+**Un plugin de Claude Code para iniciar proyectos con orden y mantenerlos así**
+
+![Claude Code: plugin](https://img.shields.io/badge/Claude_Code-plugin-B5532A)
+![Entorno: Pixi](https://img.shields.io/badge/entorno-Pixi-0A3A8C)
+![Método: Spec-Driven Development](https://img.shields.io/badge/m%C3%A9todo-Spec--Driven_Development-0B5D2A)
+![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3B6C99)
+
+</div>
+
+---
+
+CAMT Method reúne en un solo plugin una forma de trabajar: **Pixi** para que las herramientas vivan dentro de cada proyecto, **Spec-Driven Development** para decidir antes de programar, y **hooks** para que las reglas se cumplan solas.
+
+Un *hook* es un programa corto que se ejecuta en un momento concreto, por ejemplo antes de que Claude edite un archivo. Una regla escrita se puede olvidar; un hook no.
+
+> **Estado: en desarrollo.** Probado en Linux. Falta probarlo en macOS; Windows todavía no está soportado. Los hooks que faltan están en la [hoja de ruta](#hoja-de-ruta).
+
+---
+
+## Tabla de contenidos
+
+1. [Cómo funciona](#cómo-funciona)
+2. [Instalación](#instalación)
+3. [Órdenes](#órdenes)
+4. [Hooks](#hooks)
+5. [Iniciar un proyecto](#iniciar-un-proyecto)
+6. [Usarlo en un proyecto que ya existe](#usarlo-en-un-proyecto-que-ya-existe)
+7. [Ramas y worktrees](#ramas-y-worktrees)
+8. [Qué hacer en git y cuándo](#qué-hacer-en-git-y-cuándo)
+9. [Elegir el modelo](#elegir-el-modelo)
+10. [Configuración](#configuración)
+11. [Estructura del repositorio](#estructura-del-repositorio)
+12. [Pruebas](#pruebas)
+13. [Actualizar el plugin](#actualizar-el-plugin)
+14. [Hoja de ruta](#hoja-de-ruta)
+15. [Limitaciones conocidas](#limitaciones-conocidas)
+16. [Licencia](#licencia)
+
+---
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+  I["Vamos a iniciar<br/>un proyecto"] --> P[Pixi, Spec Kit<br/>y hooks]
+  P --> C[constitution] --> S[specify] --> L[plan y tasks] --> D[implement]
+  D --> G{"¿Qué sigue?"}
+  G --> M[commit, push<br/>y merge]
+  M --> B[borrar rama<br/>y worktree]
+```
+
+Los hooks acompañan todo el recorrido. Claude propone y programa; las decisiones, los commits y las uniones son de la persona.
+
+## Instalación
+
+**Requisitos:** Claude Code, git 2.38 o superior y Python 3.9 o superior en `/usr/bin/python3`. En macOS vienen con las herramientas de Xcode.
+
+**Desde GitHub (recomendado).** Se actualiza con cada push. En una terminal:
+
+1. Añade este repositorio como catálogo e instala el plugin:
+
+```bash
+claude plugin marketplace add Christopher221123/CAMT-Method
+```
+
+```bash
+claude plugin install camt@camt
+```
+
+2. Enciende la actualización automática: abre `claude`, escribe `/plugin`, entra en **Marketplaces**, elige `camt` y activa la actualización automática. Viene apagada.
+
+**Con un ZIP.** Sube la carpeta comprimida en [claude.ai/plugins](https://claude.ai/plugins), con **Add** y **Upload plugin**. Hay que repetirlo en cada cambio.
+
+Usa **una sola** forma. Con las dos, los hooks se ejecutarían dos veces.
+
+**Aplicación para git**
+
+| Sistema | Aplicación |
+|---|---|
+| Windows y macOS | [GitHub Desktop](https://desktop.github.com) 3.6 o superior, que ya maneja worktrees |
+| Arch Linux y derivadas | [Desktop Plus](https://github.com/desktop-plus/desktop-plus), una versión de GitHub Desktop con más funciones |
+
+```bash
+yay -S desktop-plus-bin
+```
+
+## Órdenes
+
+| Orden | Para qué sirve |
+|---|---|
+| `/camt:iniciar` | Prepara un proyecto. También se activa al decir «vamos a iniciar un proyecto» |
+| `/camt:hooks` | Revisa los hooks que ya existen, los actualiza y enseña nuevos |
+| `/camt:worktree` | Abre otra rama en su propia carpeta |
+| `/camt:git` | Dice cuándo hacer commit, push o merge, y qué se puede borrar |
+| `/camt:modelo` | Recomienda el modelo de Claude para cada tarea |
+
+## Hooks
+
+| Hook | Cuándo actúa | Qué hace | Modo inicial |
+|---|---|---|---|
+| `carpeta` | Al abrir y antes de editar | Ubica la sesión y evita escribir en la carpeta de otra rama | Bloquea |
+| `principal` | Antes de editar | Hace que Claude trabaje en su propia rama y no en `main` | Bloquea |
+| `git` | Antes de usar la terminal | Deja los commits, push, merge y borrados a la persona | Bloquea |
+| `supuestos` | Después de editar una spec | Rechaza lo que se dio por hecho sin confirmar | Bloquea |
+| `modelo` | Al empezar una etapa de Spec Kit | Recomienda un modelo si conviene cambiar | Avisa |
+| `pasos` | Al terminar cada respuesta | Avisa cuando cambia lo que toca hacer en git | Avisa |
+
+En un repositorio que no usa CAMT Method, ningún hook bloquea nada.
+
+## Iniciar un proyecto
+
+Di «vamos a iniciar un proyecto» y Claude:
+
+1. Pregunta la idea, el tipo de proyecto y la carpeta.
+2. Instala Pixi y Spec Kit **dentro** del proyecto.
+3. Crea el `README.md`, el `CLAUDE.md`, el `.gitignore` y la configuración de los hooks.
+4. Sigue con la constitución y la primera spec, antes de escribir código.
+
+Nunca reemplaza un archivo que ya existe.
+
+Para ver las herramientas del proyecto en una ventana:
+
+```bash
+scripts/pixi-gui
+```
+
+## Usarlo en un proyecto que ya existe
+
+Escribe `/camt:hooks`. Claude revisa los hooks instalados y muestra su estado:
+
+| Estado | Qué significa |
+|---|---|
+| `ROTO` | Apunta a un archivo que no existe o no se puede ejecutar |
+| `SIN CONECTAR` | Es un hook de git que este equipo no está usando |
+| `REPETIDO` | Hace lo mismo que uno de CAMT |
+| `PROPIO` | Es solo de ese proyecto y se conserva |
+| `NUEVO` | CAMT lo trae y falta decidir si se usa |
+
+Al activar CAMT, los repetidos quedan **apagados** en el lado de CAMT hasta compararlos, para que no actúen dos veces. Los cambios se hacen de uno en uno y con permiso.
+
+También sirve para aprender: Claude consulta la documentación actual y propone **un hook nuevo por vez**, con un ejemplo real.
+
+## Ramas y worktrees
+
+Un *worktree* es otra carpeta del mismo repositorio con otra rama abierta. Permite avanzar en dos trabajos sin mezclar archivos.
+
+```text
+Mi-Proyecto/                  main             puerto 8000
+Mi-Proyecto-worktrees/
+├── 004-primer-trabajo/       su propia rama   puerto 8001
+└── 005-segundo-trabajo/      su propia rama   puerto 8002
+```
+
+- **Claude puede crear ramas y worktrees** cuando los necesite, sin pedir permiso. Los suyos van en `.claude/worktrees/`, dentro del proyecto.
+- **Claude no edita en `main`:** si lo intenta, crea su rama y sigue ahí. Para permitirlo en un solo pedido, empieza tu mensaje con `permito main`. Tú puedes editar `main` siempre.
+- Copia tu `.env`, reparte puertos y evita repetir el número de una spec.
+- Avisa si dos ramas cambian los mismos archivos o usarían la misma base de datos.
+
+**Si ya tienes dos ramas empezadas:**
+
+1. Haz commit de lo pendiente en cada una y deja la carpeta principal en `main`.
+2. Activa CAMT en `main`, haz commit y une `main` a las dos ramas.
+3. Pide una carpeta para cada rama, con su nombre exacto.
+
+## Qué hacer en git y cuándo
+
+```mermaid
+flowchart TD
+  A{"¿Hay cambios<br/>sin guardar?"} -- Sí --> B[Commit]
+  A -- No --> C{"¿Está todo<br/>en GitHub?"}
+  C -- No --> D[Push]
+  C -- Sí --> E{"¿Tareas terminadas,<br/>sin choques y probado?"}
+  E -- No --> F[Seguir en la rama]
+  E -- Sí --> G[Merge en main]
+  G --> H[Push de main]
+  H --> I[Borrar la carpeta]
+  I --> J[Borrar la rama]
+```
+
+`/camt:git` responde con el paso que toca y dice, para cada rama, si ya se puede borrar. Reconoce las ramas unidas aunque sus commits se hayan juntado en uno, y avisa si la carpeta tiene archivos que git no guarda.
+
+## Elegir el modelo
+
+| Tarea | Modelo |
+|---|---|
+| Buscar, listar o resumir | Haiku |
+| Programar algo ya definido | Sonnet |
+| Decidir, diseñar, encontrar una causa o tocar temas delicados | Opus |
+| Lo que Opus no resolvió a la primera | Opus con más esfuerzo, y el problema dividido en partes |
+
+El modelo de la sesión lo cambia la persona. Los ayudantes ya traen el suyo: `camt:explorador` (Haiku), `camt:implementador` (Sonnet) y `camt:revisor` (Opus). El árbol completo y sus fuentes están en [skills/modelo](skills/modelo/SKILL.md).
+
+## Configuración
+
+Cada proyecto guarda la suya en `.camt/config.json`:
+
+```json
+{
+  "persona": "Ana",
+  "tipo": "web",
+  "hooks": {
+    "carpeta": "bloquea",
+    "principal": "bloquea",
+    "git": "bloquea",
+    "supuestos": "bloquea",
+    "modelo": "avisa",
+    "pasos": "avisa"
+  }
+}
+```
+
+| Dato | Para qué sirve |
+|---|---|
+| `persona` | Quién aprueba. Aparece en los avisos y en los supuestos confirmados |
+| `tipo` | `web`, `escritorio`, `dotfiles` u `otro` |
+| `hooks` | `bloquea`, `avisa` o `apagado`. `modelo` y `pasos` solo avisan |
+
+`.worktreeinclude` es opcional: lista los archivos ignorados por git que se copian a cada worktree. Si no existe, se copia `.env`.
+
+## Estructura del repositorio
+
+```text
+.
+├── .claude-plugin/     # datos del plugin y de su catálogo
+├── agents/             # ayudantes con su modelo
+├── camt/               # el código de los hooks y las órdenes
+├── docs/               # diseño y decisiones
+├── hooks/              # qué se ejecuta en cada momento
+├── plantillas/         # archivos iniciales de un proyecto
+├── skills/             # las órdenes /camt:…
+└── tests/              # pruebas automáticas
+```
+
+| Archivo de `camt/` | Qué hace |
+|---|---|
+| `evento.py` | Recibe cada aviso de Claude Code y llama al hook que corresponde |
+| `carpeta.py`, `principal.py`, `guardia.py`, `supuestos.py`, `modelo.py`, `pasos.py` | Un hook cada uno |
+| `iniciar.py`, `worktrees.py`, `inventario.py` | Las órdenes |
+| `deteccion.py` | Reconoce un proyecto nuevo y hooks sin decidir |
+| `comun.py` | Lo que comparten los demás |
+
+## Pruebas
+
+```bash
+python3 -m unittest discover -s tests -t .
+```
+
+Usan repositorios temporales. No tocan tus proyectos ni usan internet.
+
+## Actualizar el plugin
+
+1. Anota el cambio en [CHANGELOG.md](CHANGELOG.md) y ejecuta las pruebas.
+2. Une el cambio a `main` y haz push. Cada commit de `main` cuenta como versión nueva: no hay que cambiar ningún número.
+3. Abre una sesión nueva de Claude Code. Con la actualización automática encendida, no hay que hacer más.
+
+Para actualizar a mano:
+
+```bash
+claude plugin marketplace update camt
+```
+
+```bash
+claude plugin update camt@camt
+```
+
+## Hoja de ruta
+
+| Falta | Qué hará |
+|---|---|
+| Spec aprobada | Impedir que se programe sin tu aprobación con fecha |
+| Claves expuestas | Detener un commit con contraseñas o tokens |
+| Pruebas al terminar | Exigir pruebas ejecutadas antes de decir «listo» |
+| Servidores | Cerrar el servidor de Claude y darte el enlace de prueba de Cloudflare |
+| README al día | Exigir que se actualice cuando cambie el proyecto |
+| Decisiones con evidencia | Exigir opciones, fuentes consultadas y un caso real |
+| Asesor | Recomendar qué hooks usar según el proyecto |
+
+La lista completa y sus motivos están en [docs/diseno.md](docs/diseno.md).
+
+## Limitaciones conocidas
+
+- **Windows:** los hooks llaman a `/usr/bin/python3`, que ahí no existe.
+- **Equipos para Pixi:** Linux x86_64 y Mac con Apple Silicon.
+- **Terminal:** los hooks reconocen las órdenes habituales, no lo que hace un programa por dentro. Evitan descuidos; no son una barrera de seguridad.
+- **Puertos:** se asignan, pero el comando del servidor tiene que usarlos.
+- **Merge:** se comprueba que la rama no choque y que sus tareas estén terminadas. Que funcione lo compruebas tú.
+
+## Licencia
+
+Pendiente de decidir. Mientras no haya una, el código no se puede reutilizar sin permiso.

@@ -1,0 +1,8 @@
+{
+  "name": "camt",
+  "description": "Catálogo de CAMT Method",
+  "owner": { "name": "Christopher221123" },
+  "plugins": [
+    { "name": "camt", "displayName": "CAMT Method", "source": "./", "description": "Proyectos con Pixi, Spec-Driven Development y hooks" }
+  ]
+}

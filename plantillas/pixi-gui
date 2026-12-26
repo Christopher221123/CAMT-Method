@@ -1,0 +1,7 @@
+#!/bin/sh
+# Abre Pixi GUI con este proyecto. La primera vez la instala en .tools/ (no toca el sistema).
+set -eu
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+[ -x "$ROOT/.tools/pixi-home/bin/pixi-gui" ] || "$ROOT/scripts/pixi" global install --channel https://prefix.dev/pixi-gui --channel conda-forge pixi-gui
+export PATH="$ROOT/.tools/bin:$PATH" PIXI_HOME="$ROOT/.tools/pixi-home" PIXI_CACHE_DIR="$ROOT/.tools/cache/pixi"
+exec "$ROOT/.tools/pixi-home/bin/pixi-gui" "$ROOT" "$@"
