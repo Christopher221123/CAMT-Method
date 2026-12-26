@@ -22,6 +22,20 @@ class Hooks(Base):
                       "git branch --list", "git stash list", "git tag", "gh pr view 3", "echo 'git commit'", "git diff main"):
             self.assertEqual(self.bash(self.repo, orden), 0, orden)
 
+    def test_solo_puede_leer_y_crear_ramas_o_worktrees(self):
+        for orden in ("gh repo delete x/y --yes", "gh repo edit --visibility public", "gh repo create x", "gh api -X DELETE repos/x/y",
+                      "gh api repos/x/y/issues -f title=x", "gh api --method=POST repos/x", "gh issue create -t x", "gh release create v1",
+                      "gh secret set X", "gh workflow run x", "gh auth token", "git remote add o u", "git remote set-url o u",
+                      "git config user.name x", "git config --global core.editor vi", "git worktree remove x", "git worktree add -B main x",
+                      "git fetch origin main:main", "git notes add -m x", "git branch -f main", "git inventado",
+                      "bash -c 'git push'", "sh -lc 'cd x && git commit -m y'", "eval 'git push'", "git -c a.b=c push"):
+            self.assertEqual(self.bash(self.repo, orden), 2, orden)
+        for orden in ("gh repo view", "gh issue list", "gh run view 3 --log", "gh auth status", "gh api repos/x/y", "gh --version",
+                      "gh search repos hooks", "git remote -v", "git remote get-url origin", "git config user.name", "git config --get user.name",
+                      "git config --list", "git worktree add ../x -b x", "git worktree list", "git fetch --prune origin", "git --version",
+                      "git merge-base a b", "git ls-remote origin", "bash -c 'git status'", "git clone https://x/y z", "git"):
+            self.assertEqual(self.bash(self.repo, orden), 0, orden)
+
     def test_git_nombra_a_la_persona(self):
         r = self.hook("antes", self.repo, tool_name="Bash", tool_input={"command": "git push"})
         self.assertIn("Ana", r.stderr)

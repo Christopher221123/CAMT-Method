@@ -14,7 +14,7 @@ MODOS = ("bloquea", "avisa", "apagado")
 DISPONIBLES = {
     "carpeta": "evita que Claude escriba en la carpeta de otra rama",
     "principal": "Claude trabaja en su propia rama, no en main",
-    "git": "commits, uniones y envíos los hace la persona",
+    "git": "en git y GitHub, Claude solo consulta y crea ramas o worktrees",
     "supuestos": "rechaza supuestos sin confirmar en las specs",
     "modelo": "recomienda un modelo en cada etapa de Spec Kit",
     "pasos": "dice cuándo hacer commit, push o merge y qué se puede borrar",

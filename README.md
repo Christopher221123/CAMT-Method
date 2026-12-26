@@ -104,7 +104,7 @@ yay -S desktop-plus-bin
 |---|---|---|---|
 | `carpeta` | Al abrir y antes de editar | Ubica la sesión y evita escribir en la carpeta de otra rama | Bloquea |
 | `principal` | Antes de editar | Hace que Claude trabaje en su propia rama y no en `main` | Bloquea |
-| `git` | Antes de usar la terminal | Deja los commits, push, merge y borrados a la persona | Bloquea |
+| `git` | Antes de usar la terminal | En git y GitHub, Claude solo consulta y crea ramas o worktrees. Lo demás es de la persona | Bloquea |
 | `supuestos` | Después de editar una spec | Rechaza lo que se dio por hecho sin confirmar | Bloquea |
 | `modelo` | Al empezar una etapa de Spec Kit | Recomienda un modelo si conviene cambiar | Avisa |
 | `pasos` | Al terminar cada respuesta | Avisa cuando cambia lo que toca hacer en git | Avisa |

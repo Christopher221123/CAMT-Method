@@ -1,16 +1,20 @@
-"""Hook 3, Guardia de git: los commits, uniones, envíos y borrados de ramas los hace la persona.
+"""Hook 3, Guardia de git: Claude solo consulta y crea ramas o worktrees. Todo lo demás lo hace la persona.
 
-Consultar y crear una rama nueva sí se puede. Es un recordatorio, no una barrera: no mira lo que hace un script por dentro.
+Es una lista de lo permitido: una orden que no esté aquí se bloquea. Es un recordatorio, no una barrera: no mira lo que hace un
+script por dentro ni las herramientas de otros plugins que se conecten a GitHub.
 """
 import re
 
 from carpeta import ordenes
 from comun import configuracion, modo, persona, raiz_de
 
-PROHIBIDOS = {"commit", "push", "pull", "merge", "rebase", "cherry-pick", "revert", "reset", "switch", "checkout", "stash", "am",
-              "tag", "add", "rm", "mv", "restore", "clean", "filter-branch", "update-ref", "gc"}
+CONSULTAN = {"status", "log", "diff", "show", "rev-parse", "rev-list", "ls-files", "ls-tree", "ls-remote", "blame", "annotate", "grep",
+             "merge-base", "merge-tree", "describe", "shortlog", "cat-file", "for-each-ref", "show-ref", "show-branch", "reflog",
+             "check-ignore", "check-attr", "name-rev", "cherry", "range-diff", "whatchanged", "diff-tree", "diff-index", "diff-files",
+             "count-objects", "fsck", "archive", "version", "help", "var", "init", "clone"}
 CON_VALOR = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
-GH_LEE = {"view", "list", "diff", "checks", "status"}
+GH_CONSULTAN = {"view", "list", "diff", "checks", "status", "watch"}
+TERMINALES = {"sh", "bash", "zsh", "dash"}
 
 
 def antes(datos):
@@ -21,29 +25,59 @@ def antes(datos):
     como = modo(config, "git")
     if como == "apagado":
         return None
-    for orden, _ in ordenes((datos.get("tool_input") or {}).get("command") or "", raiz):
-        que = _prohibida(orden)
+    que = _buscar((datos.get("tool_input") or {}).get("command") or "", raiz)
+    if not que:
+        return None
+    return como, (f"«{que}» lo hace {persona(config)}. En git y GitHub solo puedes consultar y crear ramas o worktrees. Deja los cambios "
+                  "sin commit y explícale los pasos con la skill camt:git.")
+
+
+def _buscar(comando, raiz, nivel=0):
+    for orden, _ in ordenes(comando, raiz):
+        programa, resto = orden[0].rsplit("/", 1)[-1], orden[1:]
+        dentro = None
+        if programa == "eval":
+            dentro = " ".join(resto)
+        elif programa in TERMINALES:
+            i = next((i for i, a in enumerate(resto) if re.fullmatch(r"-[a-z]*c", a)), None)
+            dentro = resto[i + 1] if i is not None and i + 1 < len(resto) else None
+        que = _buscar(dentro, raiz, nivel + 1) if dentro and nivel < 3 else _gh(resto) if programa == "gh" else _git(resto) if programa == "git" else None
         if que:
-            return como, (f"«{que}» lo hace {persona(config)}. Deja los cambios sin commit y explícale los pasos con la skill camt:git. "
-                          "Consultar y crear ramas o worktrees sí puedes.")
+            return que
     return None
 
 
-def _prohibida(orden):
-    programa, resto = orden[0].rsplit("/", 1)[-1], orden[1:]
-    if programa == "gh":
-        return "gh pr " + resto[1] if resto[:1] == ["pr"] and len(resto) > 1 and resto[1] not in GH_LEE else None
-    if programa != "git":
+def _gh(args):
+    palabras = [a for a in args if not a.startswith("-")]
+    if not palabras or palabras[0] in ("search", "help", "version", "browse") or "--help" in args:
         return None
+    if palabras[0] == "api":
+        cambia = any(re.match(r"-[fF]|--(field|raw-field|input)\b", a) for a in args)
+        metodo = re.search(r"(?:-X|--method)[ =]?(\w+)", " ".join(args))
+        return "gh api" if (metodo.group(1).upper() != "GET" if metodo else cambia) else None
+    if len(palabras) == 1 and palabras[0] in ("status",) or palabras[1:2] and palabras[1] in GH_CONSULTAN:
+        return None
+    return "gh " + " ".join(palabras[:2])
+
+
+def _git(resto):
     while resto and resto[0].startswith("-"):
         resto = resto[2 if resto[0] in CON_VALOR else 1:]
-    if not resto:
+    if not resto or resto[0] in CONSULTAN:
         return None
     sub, args = resto[0], resto[1:]
-    lee = (sub == "tag" and (not args or args[0] in ("-l", "--list"))) or (sub == "stash" and args[:1] in (["list"], ["show"]))
-    nueva = len(args) == 2 and args[0] == {"switch": "-c", "checkout": "-b"}.get(sub)
-    if sub in PROHIBIDOS and not lee and not nueva:
-        return "git " + sub
-    if sub == "branch" and any(re.match(r"-\w*[dDmMcCfu]|--(delete|move|copy|force|set-upstream|unset|edit)", a) for a in args):
-        return "git branch " + args[0]
-    return None
+    palabras = [a for a in args if not a.startswith("-")]
+    permitido = {
+        "switch": len(args) == 2 and args[0] in ("-c", "--create"),
+        "checkout": len(args) == 2 and args[0] == "-b",
+        "branch": not any(re.match(r"-\w*[dDmMcCfu]|--(delete|move|copy|force|set-upstream|unset|edit)", a) for a in args),
+        "worktree": palabras[:1] == ["list"] or palabras[:1] == ["add"] and not {"-B", "-f", "--force"} & set(args),
+        "fetch": not any(":" in a and "/" not in a.split(":")[0] and "@" not in a and "://" not in a for a in palabras),
+        "remote": not palabras or palabras[0] in ("show", "get-url"),
+        "config": palabras[:1] in (["get"], ["list"]) or any(a in ("--get", "--get-all", "--get-regexp", "--list", "-l") for a in args)
+        or len(palabras) == 1 and not any(a.startswith(("--unset", "--edit", "-e", "--remove")) for a in args),
+        "tag": not args or args[0] in ("-l", "--list"),
+        "stash": args[:1] in (["list"], ["show"]),
+        "symbolic-ref": len(palabras) == 1 and "-d" not in args,
+    }.get(sub, False)
+    return None if permitido else f"git {sub}" + (f" {palabras[0]}" if sub in ("worktree", "remote") and palabras else "")
