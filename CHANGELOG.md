@@ -1,5 +1,18 @@
 # Cambios
 
+## 0.5.0 — 2026-12-25
+
+Mejoras a partir del uso en proyectos reales.
+
+- **Worktrees:** avisa si una carpeta tiene abierta la rama de otro trabajo, no propone borrarla y no deja que Claude cambie su rama.
+- **Ramas sin configuración:** usan la de la rama principal, así que también quedan protegidas.
+- **`pasos`:** ya no dice «Está al día» si no consta una consulta reciente a GitHub, y no repite el mismo aviso en otra sesión.
+- **`respuestas` (nuevo):** Claude explica los pasos de git en tu aplicación, sin órdenes de terminal.
+- **`supuestos`:** revisa también al terminar, lo escrito desde la terminal y los documentos que elijas.
+- Los bloqueos aclaran que no se ejecutó nada de la orden.
+- `/camt:hooks` muestra la versión y distingue los hooks que actúan en varios momentos.
+- `/camt:iniciar` no crea otro Pixi si el proyecto ya lo usa.
+
 ## 0.4.1 — 2026-12-25
 
 - `permito main` ya funciona cuando CAMT se activa en ese mismo pedido.

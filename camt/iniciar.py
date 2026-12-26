@@ -6,6 +6,7 @@
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -21,6 +22,16 @@ IGNORAR = [".claude/worktrees/", ".pixi/*", "!.pixi/config.toml", ".tools/", ".e
 def identificador(nombre):
     plano = unicodedata.normalize("NFKD", nombre).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", plano.lower()).strip("-") or "proyecto"
+
+
+def usa_pixi(raiz):
+    pyproject = raiz / "pyproject.toml"
+    return (raiz / "pixi.toml").exists() or pyproject.is_file() and "[tool.pixi" in pyproject.read_text(encoding="utf-8")
+
+
+def pixi_de(raiz):
+    """La orden de Pixi del proyecto: la suya o la del equipo."""
+    return "scripts/pixi" if (raiz / "scripts/pixi").exists() else shutil.which("pixi")
 
 
 def preparar(raiz, tipo, nombre, persona):
@@ -39,10 +50,13 @@ def preparar(raiz, tipo, nombre, persona):
         hechos.append(rel)
 
     valores = {"nombre": nombre, "identificador": identificador(nombre), "persona": persona}
-    for rel in ("pixi.toml", "README.md", "CLAUDE.md"):
+    ya_pixi = usa_pixi(raiz)
+    for rel in (() if ya_pixi else ("pixi.toml",)) + ("README.md", "CLAUDE.md"):
         texto = (PLANTILLAS / rel).read_text(encoding="utf-8")
         escribir(rel, re.sub(r"\{\{(\w+)\}\}", lambda m: valores[m.group(1)], texto))
-    for rel in ("pixi", "pixi-gui"):
+    if ya_pixi:
+        print("Este proyecto ya usa Pixi: respeté su configuración.")
+    for rel in () if ya_pixi else ("pixi", "pixi-gui"):
         escribir("scripts/" + rel, (PLANTILLAS / rel).read_text(encoding="utf-8"), True)
     escribir(".camt/config.json", json.dumps(config, indent=2, ensure_ascii=False) + "\n")
 
@@ -82,10 +96,14 @@ def main():
     if (aqui / ".specify").exists():
         print("Spec Kit ya estaba instalado.")
         return 0
-    if "spec-kit" not in (aqui / "pixi.toml").read_text(encoding="utf-8"):
-        raise Aviso('El pixi.toml de este proyecto no tiene Spec Kit. Añade spec-kit = "==1.5.1" en [dependencies] y repite.')
+    suyo = "pixi.toml" if (aqui / "pixi.toml").exists() else "pyproject.toml"
+    if not re.search(r"spec-kit|specify-cli", (aqui / suyo).read_text(encoding="utf-8")):
+        raise Aviso(f'Falta Spec Kit en el Pixi de este proyecto. Añade spec-kit = "==1.5.1" a sus dependencias en {suyo} y repite.')
+    pixi = pixi_de(aqui)
+    if not pixi:
+        raise Aviso("Este proyecto usa Pixi, pero no encontré el programa. Instálalo o abre la terminal donde funcione, y repite.")
     print("Instalando Pixi y Spec Kit dentro del proyecto. La primera vez tarda unos minutos.", flush=True)
-    r = subprocess.run(["scripts/pixi", "run", "specify", "init", "--here", "--force", "--integration", "claude", "--script", "sh",
+    r = subprocess.run([pixi, "run", "specify", "init", "--here", "--force", "--integration", "claude", "--script", "sh",
                         "--ignore-agent-tools"], cwd=str(aqui), stdin=subprocess.DEVNULL, capture_output=True, text=True)
     if r.returncode or not (aqui / ".specify").is_dir():
         raise Aviso("Spec Kit no se pudo instalar. Lo demás sí quedó listo; puedes repetir esta orden.\n" + (r.stderr + r.stdout)[-1500:])

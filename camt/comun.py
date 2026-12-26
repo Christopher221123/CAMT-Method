@@ -3,19 +3,21 @@ import json
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 PUERTO_PERSONA = 8000
 PUERTO_CLAUDE = 8100
 MAX_CARPETAS = 100
 SE_REINSTALA = {".pixi", ".tools", "node_modules", "vendor", "__pycache__", ".venv", "build", "dist", "target"}
-INICIAL = {"persona": "la persona", "hooks": {"carpeta": "bloquea", "principal": "bloquea", "git": "bloquea", "supuestos": "bloquea", "modelo": "avisa", "pasos": "avisa"}}
+INICIAL = {"persona": "la persona", "hooks": {"carpeta": "bloquea", "principal": "bloquea", "git": "bloquea", "supuestos": "bloquea", "respuestas": "bloquea", "modelo": "avisa", "pasos": "avisa"}}
 MODOS = ("bloquea", "avisa", "apagado")
 DISPONIBLES = {
     "carpeta": "evita que Claude escriba en la carpeta de otra rama",
     "principal": "Claude trabaja en su propia rama, no en main",
     "git": "en git y GitHub, Claude solo consulta y crea ramas o worktrees",
-    "supuestos": "rechaza supuestos sin confirmar en las specs",
+    "supuestos": "rechaza supuestos sin confirmar en las specs y en los documentos que elijas",
+    "respuestas": "Claude explica los pasos de git en tu aplicación, sin órdenes de terminal",
     "modelo": "recomienda un modelo en cada etapa de Spec Kit",
     "pasos": "dice cuándo hacer commit, push o merge y qué se puede borrar",
 }
@@ -61,6 +63,14 @@ def duena(ruta, lista):
     return max(dentro, key=lambda c: len(c["ruta"].parts)) if dentro else None
 
 
+def trabajo_ajeno(raiz, carpeta, lista):
+    """La rama a la que pertenece una carpeta de trabajo si tiene abierta otra. Se sabe por su nombre."""
+    if carpeta["ruta"] == lista[0]["ruta"] or carpeta["ruta"].name == carpeta["rama"].replace("/", "-"):
+        return None
+    ramas = git("for-each-ref", "--format=%(refname:short)", "refs/heads", en=raiz).splitlines()
+    return next((r for r in ramas if r.replace("/", "-") == carpeta["ruta"].name), None)
+
+
 def estado(raiz):
     """Carpeta privada de camt, dentro de .git: la comparten todos los worktrees y nunca se sube."""
     p = Path(git("rev-parse", "--git-common-dir", en=raiz, falla=True))
@@ -77,18 +87,39 @@ def rama_principal(raiz):
     return "HEAD"
 
 
+def _heredada(raiz):
+    base = rama_principal(raiz)
+    if git("branch", "--show-current", en=raiz) in ("", base):
+        return ""
+    return git("show", f"{base}:.camt/config.json", en=raiz)
+
+
 def configuracion(raiz):
-    """La configuración del proyecto, o None si no está activado."""
+    """La configuración del proyecto, o None si no está activado. Una rama que no la tiene usa la de la rama principal."""
     p = Path(raiz) / ".camt" / "config.json"
-    if not p.is_file():
+    texto = p.read_text(encoding="utf-8") if p.is_file() else _heredada(raiz)
+    if not texto:
         return None
     try:
-        datos = json.loads(p.read_text(encoding="utf-8"))
+        datos = json.loads(texto)
         if not isinstance(datos, dict) or not isinstance(datos.get("hooks", {}), dict):
             raise ValueError
         return datos
     except ValueError:
         raise Aviso(f"{p} está mal escrito. Mientras no se corrija, los hooks de camt no actúan en esta carpeta.")
+
+
+def aplicacion(config):
+    """La aplicación con la que la persona usa git."""
+    return str((config or {}).get("aplicacion") or ("Desktop Plus" if sys.platform.startswith("linux") else "GitHub Desktop"))
+
+
+def version():
+    """Versión del plugin y, si se instaló desde un catálogo de git, su commit."""
+    aqui = Path(__file__).resolve().parents[1]
+    m = re.search(r"^## (\d+\.\d+\.\d+)", (aqui / "CHANGELOG.md").read_text(encoding="utf-8"), re.M) if (aqui / "CHANGELOG.md").is_file() else None
+    commit = f" ({aqui.name})" if re.fullmatch(r"[0-9a-f]{12}", aqui.name) else ""
+    return "CAMT Method " + (m.group(1) if m else "sin versión") + commit
 
 
 def persona(config):

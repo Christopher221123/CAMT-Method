@@ -31,6 +31,7 @@ Todo se hace con este programa, desde la carpeta del proyecto. Prefiérelo a `gi
 
 ## Reglas
 
+- Una carpeta, un trabajo: no abras otra rama dentro de un worktree. Si `revisar` o el aviso inicial dicen que una carpeta es de otra rama, díselo a la persona antes de tocarla.
 - No edites en la rama principal, aunque el cambio sea pequeño, salvo que la persona escriba «permito main».
 - Los commits, uniones y borrados los hace la persona, también en tus ramas. Antes de que borre una carpeta, ejecuta `revisar` y dile el resultado.
 - La carpeta nueva parte del último commit de la rama principal: los cambios sin commit no pasan. Avísalo si los hay.

@@ -18,9 +18,10 @@ Pixi, Spec-Driven Development y los hooks ya están decididos: no los vuelvas a 
    /usr/bin/python3 "${CLAUDE_PLUGIN_ROOT}/camt/iniciar.py" --tipo web --nombre "NOMBRE" --persona "PERSONA"
    ```
 
-   `PERSONA` es el nombre de quien aprueba. No reemplaza archivos que ya existan; di cuáles respetó.
+   `PERSONA` es el nombre de quien aprueba. No reemplaza archivos que ya existan; di cuáles respetó. Si el proyecto ya usa Pixi, no crea otro: añade Spec Kit al suyo, con permiso.
 4. **Primer commit.** Pide a la persona que lo haga en GitHub Desktop (en Arch Linux, Desktop Plus: `yay -S desktop-plus-bin`) y que publique el repositorio como privado, salvo que quiera otra cosa.
 5. **Constitución.** Usa `/speckit-constitution` con [los principios base](${CLAUDE_PLUGIN_ROOT}/plantillas/constitucion-base.md) y pregunta qué reglas propias necesita el proyecto. Si las órdenes `/speckit-…` no aparecen, pide abrir una sesión nueva en esa carpeta.
+   Después ejecuta las revisiones propias del proyecto, si tiene: pueden pedir que se describa `.camt/`.
 6. **Primera spec.** Sigue con `/speckit-specify`. Las tecnologías se deciden en `/speckit-plan`, con al menos dos opciones, fuentes consultadas, un caso real y tu recomendación.
 7. Completa el `README.md` conforme se decidan las cosas. No inventes lo pendiente.
 
@@ -32,6 +33,7 @@ Pixi, Spec-Driven Development y los hooks ya están decididos: no los vuelvas a 
 | `principal` | Claude trabaja en su propia rama. En un proyecto sin commits todavía no actúa |
 | `git` | Commits, uniones y envíos los hace la persona |
 | `supuestos` | Rechaza supuestos sin confirmar en las specs |
+| `respuestas` | Claude explica los pasos de git en la aplicación, sin órdenes de terminal |
 | `modelo` | Recomienda un modelo en cada etapa |
 | `pasos` | Dice cuándo hacer commit, push o merge |
 

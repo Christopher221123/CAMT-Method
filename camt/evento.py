@@ -16,6 +16,7 @@ import guardia
 import modelo
 import pasos
 import principal
+import respuestas
 import supuestos
 from comun import Aviso
 
@@ -35,7 +36,8 @@ def resolver(evento, revisiones, datos):
     for revisar in revisiones:
         problema = revisar(datos)
         if problema and problema[0] == "bloquea":
-            print(problema[1], file=sys.stderr)
+            entera = " No se ejecutó nada de esa orden, tampoco lo que iba antes." if evento == "PreToolUse" and datos.get("tool_name") == "Bash" else ""
+            print(problema[1] + entera, file=sys.stderr)
             return 2
         if problema:
             avisos.append(problema[1])
@@ -60,6 +62,12 @@ def main(evento):
     elif evento == "modelo":
         modelo.anotar(datos, datos.get("to_model"))
     elif evento == "fin":
+        if not datos.get("stop_hook_active"):  # si ya se le pidió corregir una vez, no se insiste
+            for revisar in (respuestas.al_terminar, supuestos.al_terminar):
+                problema = revisar(datos)
+                if problema and problema[0] == "bloquea":
+                    print(problema[1], file=sys.stderr)
+                    return 2
         texto = pasos.al_terminar(datos)
         if texto:
             decir(persona=texto)

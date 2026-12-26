@@ -13,7 +13,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from comun import Aviso, carpetas, git, puertos, raiz_de, rama_principal
+from comun import Aviso, carpetas, git, puertos, raiz_de, rama_principal, trabajo_ajeno
 from inventario import aviso_repetidos, inicial
 from pasos import ignorados
 
@@ -149,6 +149,9 @@ def revisar(raiz, nombre):
     if not c:
         raise Aviso(f"No hay otra carpeta con la rama {nombre}. Mira las que hay con «lista».")
     w, base, perder = c["ruta"], rama_principal(raiz), []
+    ajeno = trabajo_ajeno(raiz, c, lista)
+    if ajeno:
+        perder.append(f"La carpeta es de la rama {ajeno}, pero tiene abierta {c['rama']}: comprueba de qué trabajo es.")
     sucios = [l[3:] for l in git("-c", "core.quotePath=false", "status", "--porcelain", en=w).splitlines()]
     if sucios:
         perder.append("Cambios sin commit: " + ", ".join(sucios[:10]) + (" …" if len(sucios) > 10 else ""))
@@ -162,7 +165,7 @@ def revisar(raiz, nombre):
     if perder:
         print("Antes de borrarla, revisa:\n  - " + "\n  - ".join(perder))
         return 1
-    print(f"No tiene nada pendiente. Para borrar la carpeta (la rama se conserva):\n  git worktree remove '{w}'")
+    print(f"No tiene nada pendiente. La persona puede borrar la carpeta desde su aplicación de git; la rama se conserva.")
     return 0
 
 

@@ -11,7 +11,7 @@ import shlex
 import sys
 from pathlib import Path
 
-from comun import DISPONIBLES, INICIAL, MODOS, Aviso, configuracion, git, raiz_de
+from comun import DISPONIBLES, INICIAL, MODOS, Aviso, configuracion, git, raiz_de, version
 
 GUION = re.compile(r"\.(py|sh|bash|js|mjs|cjs|ts|rb|php|lua)$")
 # Cómo reconocer un hook propio que hace lo mismo que uno de CAMT: evento donde actúa, nombre del archivo y contenido.
@@ -52,6 +52,10 @@ def _de_claude(ajustes, origen, raiz):
     except (ValueError, AttributeError, TypeError):
         yield {"estado": "ROTO", "donde": origen, "cuando": "-", "que": str(ajustes), "nota": "el archivo está mal escrito"}
         return
+    momentos = {}
+    for evento, h in lista:
+        momentos.setdefault(_archivo(str(h.get("command")), raiz), set()).add(evento)
+    parecidos = {a: next((x for x in (_parecido(e, a) for e in es) if x), None) for a, es in momentos.items() if a}
     for evento, h in lista:
         orden = " ".join([str(h.get("command") or h.get("prompt") or h.get("url") or h.get("type")), *map(str, h.get("args") or [])])
         archivo = _archivo(orden, raiz) if h.get("command") else None
@@ -59,6 +63,9 @@ def _de_claude(ajustes, origen, raiz):
         ficha = {"donde": origen, "cuando": evento, "que": _corta(archivo, raiz) if archivo else orden[:80], "camt": igual, "nota": ""}
         if archivo and not archivo.is_file():
             ficha.update(estado="ROTO", nota="el archivo no existe")
+        elif parecidos.get(archivo) and len(momentos[archivo]) > 1:
+            igual = ficha["camt"] = parecidos[archivo]
+            ficha.update(estado="COMPARAR", nota=f"actúa en varios momentos y alguna parte se parece a «{igual}» de CAMT")
         elif igual:
             ficha.update(estado="REPETIDO", nota=f"CAMT tiene «{igual}»; compáralos antes de retirar uno")
         else:
@@ -103,7 +110,7 @@ def existentes(raiz):
 
 def inicial(raiz, **datos):
     """Configuración para un proyecto nuevo. Lo que el proyecto ya hace por su cuenta queda apagado en CAMT, para no repetirlo."""
-    repetidos = {h["camt"] for h in existentes(raiz) if h["estado"] == "REPETIDO"}
+    repetidos = {h["camt"] for h in existentes(raiz) if h["estado"] in ("REPETIDO", "COMPARAR")}
     hooks = {k: "apagado" if k in repetidos else v for k, v in INICIAL["hooks"].items()}
     return dict(INICIAL, **datos, hooks=hooks), sorted(repetidos)
 
@@ -115,7 +122,7 @@ def aviso_repetidos(repetidos):
 
 def mostrar(raiz):
     propios = existentes(raiz)
-    print("HOOKS QUE YA EXISTEN")
+    print(version() + "\n\nHOOKS QUE YA EXISTEN")
     for h in propios:
         print(f"  {h['estado']:<13}{h['cuando']:<18}{h['que']}  [{h['donde']}]" + (f"  → {h['nota']}" if h["nota"] else ""))
     if not propios:
@@ -135,6 +142,7 @@ def poner(raiz, hook, modo):
     if hook not in DISPONIBLES or modo not in MODOS:
         raise Aviso(f"Elige un hook ({', '.join(DISPONIBLES)}) y un modo ({', '.join(MODOS)}).")
     config.setdefault("hooks", {})[hook] = modo
+    (raiz / ".camt").mkdir(exist_ok=True)
     (raiz / ".camt/config.json").write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"«{hook}» quedó en: {modo}.")
     return 0

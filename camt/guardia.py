@@ -4,9 +4,10 @@ Es una lista de lo permitido: una orden que no esté aquí se bloquea. Es un rec
 script por dentro ni las herramientas de otros plugins que se conecten a GitHub.
 """
 import re
+from pathlib import Path
 
 from carpeta import ordenes
-from comun import configuracion, modo, persona, raiz_de
+from comun import aplicacion, carpetas, configuracion, duena, modo, persona, raiz_de
 
 CONSULTAN = {"status", "log", "diff", "show", "rev-parse", "rev-list", "ls-files", "ls-tree", "ls-remote", "blame", "annotate", "grep",
              "merge-base", "merge-tree", "describe", "shortlog", "cat-file", "for-each-ref", "show-ref", "show-branch", "reflog",
@@ -25,15 +26,29 @@ def antes(datos):
     como = modo(config, "git")
     if como == "apagado":
         return None
-    que = _buscar((datos.get("tool_input") or {}).get("command") or "", raiz)
+    comando = (datos.get("tool_input") or {}).get("command") or ""
+    que = buscar(comando, datos.get("cwd") or raiz)
     if not que:
-        return None
+        return _cambia_la_rama(comando, datos.get("cwd") or raiz, raiz, como)
     return como, (f"«{que}» lo hace {persona(config)}. En git y GitHub solo puedes consultar y crear ramas o worktrees. Deja los cambios "
-                  "sin commit y explícale los pasos con la skill camt:git.")
+                  f"sin commit y explícale los pasos en {aplicacion(config)} con la skill camt:git.")
 
 
-def _buscar(comando, raiz, nivel=0):
-    for orden, _ in ordenes(comando, raiz):
+def _cambia_la_rama(comando, cwd, raiz, como):
+    """Abrir otra rama dentro de un worktree deja esa carpeta con un trabajo que no es el suyo."""
+    lista = carpetas(raiz)
+    for orden, donde in ordenes(comando, Path(cwd)):
+        if orden[0].rsplit("/", 1)[-1] == "git" and {"switch", "checkout"} & set(orden[1:]):
+            c = duena(donde, lista)
+            if c and c["ruta"] != lista[0]["ruta"]:
+                return como, (f"Esta carpeta es del trabajo «{c['rama']}» y no debe cambiar de rama. Para otro trabajo crea su propia carpeta "
+                              "con la skill camt:worktree: «crear NOMBRE --claude».")
+    return None
+
+
+def buscar(comando, raiz, nivel=0):
+    """La primera orden de git o GitHub que le toca a la persona, o None."""
+    for orden, _ in ordenes(comando, Path(raiz)):
         programa, resto = orden[0].rsplit("/", 1)[-1], orden[1:]
         dentro = None
         if programa == "eval":
@@ -41,7 +56,7 @@ def _buscar(comando, raiz, nivel=0):
         elif programa in TERMINALES:
             i = next((i for i, a in enumerate(resto) if re.fullmatch(r"-[a-z]*c", a)), None)
             dentro = resto[i + 1] if i is not None and i + 1 < len(resto) else None
-        que = _buscar(dentro, raiz, nivel + 1) if dentro and nivel < 3 else _gh(resto) if programa == "gh" else _git(resto) if programa == "git" else None
+        que = buscar(dentro, raiz, nivel + 1) if dentro and nivel < 3 else _gh(resto) if programa == "gh" else _git(resto) if programa == "git" else None
         if que:
             return que
     return None

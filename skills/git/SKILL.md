@@ -5,7 +5,7 @@ description: Dice qué toca hacer en git en cada momento (commit, push, pull o m
 
 # Qué hacer ahora en git
 
-1. Ejecuta `git fetch --prune` para conocer el estado real de GitHub.
+1. Ejecuta `git fetch --prune` para conocer el estado real de GitHub. Si falla, es normal: la terminal no tiene la sesión de GitHub Desktop. Pide a la persona que pulse **Fetch origin** en su aplicación y espera; no recomiendes merge ni borrar con datos viejos.
 2. Ejecuta:
 
    ```bash
@@ -19,7 +19,9 @@ description: Dice qué toca hacer en git en cada momento (commit, push, pull o m
 - **Commit:** propón los archivos que van juntos y el mensaje, listo para copiar. Si hay cambios de dos temas, propón dos commits.
 - **Push:** después de cada commit que quiera conservar, y siempre antes de borrar algo.
 - **Merge:** solo cuando las tareas estén terminadas, las pruebas pasen y la persona lo haya probado. Pregúntale si ya lo probó.
-- **Borrar:** en este orden: merge, push de `main`, carpeta y rama. Nunca digas que se puede borrar si el programa dice que no.
+- **Borrar:** en este orden: merge, push de `main`, carpeta y rama. Nunca digas que se puede borrar si el programa dice que no, ni si avisa de que la carpeta es de otra rama.
+
+No le des órdenes de git para la terminal: los pasos van en su aplicación.
 
 Explica cada palabra la primera vez que salga, en una frase. Da los pasos con los nombres de los botones de su aplicación:
 

@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from comun import SE_REINSTALA, Aviso, carpetas, configuracion, ficha, git, modo, raiz_de, rama_principal, sesion_de
+from comun import SE_REINSTALA, Aviso, carpetas, configuracion, ficha, git, modo, raiz_de, rama_principal, trabajo_ajeno
 
 
 def _lista(archivos, tope=5):
@@ -53,7 +53,36 @@ def _tuvo_trabajo(raiz, base, rama):
     return any(": commit" in l for l in git("reflog", "show", rama, en=raiz).splitlines())
 
 
+def sin_consultar(raiz):
+    """Horas desde la última consulta a GitHub que funcionó: 0 si es reciente, None si no consta."""
+    comun = Path(raiz, git("rev-parse", "--git-common-dir", en=raiz))
+    # git vacía FETCH_HEAD al empezar: si sigue vacío, el fetch falló. Un push también deja constancia, en logs.
+    pruebas = [p for p in [comun / "FETCH_HEAD", *comun.glob("worktrees/*/FETCH_HEAD")] if p.is_file() and p.stat().st_size]
+    pruebas += [p for p in (comun / "logs/refs/remotes").rglob("*") if p.is_file()]
+    return int((time.time() - max(p.stat().st_mtime for p in pruebas)) / 3600) if pruebas else None
+
+
 def de_rama(raiz, rama, base, lista):
+    """Qué toca en una rama. Añade las advertencias que cambian la respuesta."""
+    p = _paso(raiz, rama, base, lista)
+    if git("remote", en=raiz) and p["paso"] in ("nada", "merge", "borrar"):
+        horas = sin_consultar(raiz)
+        if horas != 0:
+            cuando = "no consta que se haya consultado GitHub" if horas is None else f"hace {horas} h que no se consulta GitHub"
+            p["explica"] = (f"No hay nada pendiente aquí, pero {cuando}." if p["paso"] == "nada" else f"{p['explica']} Ojo: {cuando}.") + " Haz fetch antes de decidir."
+    carpeta = next((c for c in lista if c["rama"] == rama), None)
+    ajeno = trabajo_ajeno(raiz, carpeta, lista) if carpeta else None
+    if ajeno:
+        aviso = f"La carpeta {carpeta['ruta'].name} es de la rama {ajeno}, pero tiene abierta {rama}."
+        if p["paso"] in ("empezar", "borrar", "rescatar"):
+            p.update(paso="descolocada", explica=aviso + f" Vuelve a abrir {ajeno} en ella antes de borrar nada.")
+        else:
+            p["explica"] += " Ojo: " + aviso
+        p.update(borrar_carpeta=False, borrar_rama=False)
+    return p
+
+
+def _paso(raiz, rama, base, lista):
     carpeta = next((c for c in lista if c["rama"] == rama), None)
     principal = bool(carpeta) and carpeta["ruta"] == lista[0]["ruta"]
     donde = carpeta["ruta"] if carpeta else None
@@ -80,7 +109,7 @@ def de_rama(raiz, rama, base, lista):
     if unida and not _tuvo_trabajo(raiz, base, rama):
         return paso("empezar", "Está recién creada, sin commits. Trabaja en ella o bórrala si ya no la necesitas.", True, True)
     if unida:
-        if hay_github and de_rama(raiz, base, base, lista)["paso"] in ("push", "pull"):
+        if hay_github and _paso(raiz, base, base, lista)["paso"] in ("push", "pull"):
             return paso("esperar", f"Ya está unida a {base}, pero no la borres todavía: primero sube {base} a GitHub.")
         if principal:
             return paso("cambiar", f"Ya está unida. Cambia la carpeta principal a {base} y después borra la rama.")
@@ -116,11 +145,13 @@ def al_terminar(datos):
     if not rama or not git("rev-parse", "--verify", "-q", "refs/heads/" + rama, en=raiz):
         return None
     p = de_rama(raiz, rama, rama_principal(raiz), carpetas(raiz))
-    nota, clave = ficha(raiz, "pasos-" + sesion_de(datos)), f"{rama} {p['paso']}"
-    antes = nota.read_text(encoding="utf-8") if nota.is_file() else ""
-    if antes == clave:
+    # Compartida entre sesiones: el mismo paso sobre el mismo commit se dice una vez, y se recuerda a las 12 horas.
+    nota = ficha(raiz, "pasos-" + re.sub(r"\W", "-", rama))
+    clave = f"{p['paso']} {git('rev-parse', 'HEAD', en=raiz)}"
+    dichos = nota.read_text(encoding="utf-8").splitlines() if nota.is_file() else []
+    if clave in dichos and time.time() - nota.stat().st_mtime < 12 * 3600:
         return None
-    nota.write_text(clave, encoding="utf-8")
+    nota.write_text("\n".join([*dichos[-20:], clave]), encoding="utf-8")
     return None if p["paso"] in ("nada", "empezar") else f"Git · {rama}: {p['explica']}"
 
 
@@ -141,11 +172,6 @@ def main(args):
         print(f"{p['rama']}\n  {p['explica']}")
         if p["rama"] != rama_principal(raiz):
             print(f"  ¿Borrar? carpeta: {si[p['borrar_carpeta']] if p['carpeta'] else 'no tiene'} · rama: {si[p['borrar_rama']]}")
-    visto = Path(raiz, git("rev-parse", "--git-common-dir", en=raiz)) / "FETCH_HEAD"
-    if git("remote", en=raiz):
-        horas = (time.time() - visto.stat().st_mtime) / 3600 if visto.is_file() else None
-        if horas is None or horas > 1:
-            print("Ojo: " + ("no consta que" if horas is None else f"hace {int(horas)} h que no") + " se consulta GitHub. Haz fetch para estar seguro.")
     return 0
 
 

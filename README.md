@@ -110,7 +110,8 @@ yay -S desktop-plus-bin
 | `carpeta` | Al abrir y antes de editar | Ubica la sesión y evita escribir en la carpeta de otra rama | Bloquea |
 | `principal` | Antes de editar | Hace que Claude trabaje en su propia rama y no en `main` | Bloquea |
 | `git` | Antes de usar la terminal | En git y GitHub, Claude solo consulta y crea ramas o worktrees. Lo demás es de la persona | Bloquea |
-| `supuestos` | Después de editar una spec | Rechaza lo que se dio por hecho sin confirmar | Bloquea |
+| `supuestos` | Después de editar una spec y al terminar | Rechaza lo que se dio por hecho sin confirmar | Bloquea |
+| `respuestas` | Al terminar cada respuesta | Pide a Claude explicar los pasos de git en tu aplicación, sin órdenes de terminal | Bloquea |
 | `modelo` | Al empezar una etapa de Spec Kit | Recomienda un modelo si conviene cambiar | Avisa |
 | `pasos` | Al terminar cada respuesta | Avisa cuando cambia lo que toca hacer en git | Avisa |
 
@@ -142,6 +143,7 @@ Escribe `/camt:hooks`. Claude revisa los hooks instalados y muestra su estado:
 | `ROTO` | Apunta a un archivo que no existe o no se puede ejecutar |
 | `SIN CONECTAR` | Es un hook de git que este equipo no está usando |
 | `REPETIDO` | Hace lo mismo que uno de CAMT |
+| `COMPARAR` | Actúa en varios momentos y solo una parte se parece a CAMT |
 | `PROPIO` | Es solo de ese proyecto y se conserva |
 | `NUEVO` | CAMT lo trae y falta decidir si se usa |
 
@@ -163,6 +165,8 @@ Mi-Proyecto-worktrees/
 - **Claude puede crear ramas y worktrees** cuando los necesite, sin pedir permiso. Los suyos van en `.claude/worktrees/`, dentro del proyecto.
 - **Claude no edita en `main`:** si lo intenta, crea su rama y sigue ahí. Para permitirlo en un solo pedido, empieza tu mensaje con `permito main`. Tú puedes editar `main` siempre.
 - Copia tu `.env`, reparte puertos y evita repetir el número de una spec.
+- **Una carpeta, un trabajo:** avisa si un worktree tiene abierta la rama de otro, y no propone borrarlo.
+- Una rama sin configuración de CAMT usa la de `main`.
 - Avisa si dos ramas cambian los mismos archivos o usarían la misma base de datos.
 
 **Si ya tienes dos ramas empezadas:**
@@ -186,7 +190,7 @@ flowchart TD
   I --> J[Borrar la rama]
 ```
 
-`/camt:git` responde con el paso que toca y dice, para cada rama, si ya se puede borrar. Reconoce las ramas unidas aunque sus commits se hayan juntado en uno, y avisa si la carpeta tiene archivos que git no guarda.
+`/camt:git` responde con el paso que toca y dice, para cada rama, si ya se puede borrar. Reconoce las ramas unidas aunque sus commits se hayan juntado en uno, y avisa si la carpeta tiene archivos que git no guarda. Si hace más de una hora que no se consulta GitHub, lo dice en vez de asegurar que todo está al día.
 
 ## Elegir el modelo
 
@@ -207,11 +211,14 @@ Cada proyecto guarda la suya en `.camt/config.json`:
 {
   "persona": "Ana",
   "tipo": "web",
+  "aplicacion": "GitHub Desktop",
+  "documentos": ["docs/**/*.md"],
   "hooks": {
     "carpeta": "bloquea",
     "principal": "bloquea",
     "git": "bloquea",
     "supuestos": "bloquea",
+    "respuestas": "bloquea",
     "modelo": "avisa",
     "pasos": "avisa"
   }
@@ -222,6 +229,8 @@ Cada proyecto guarda la suya en `.camt/config.json`:
 |---|---|
 | `persona` | Quién aprueba. Aparece en los avisos y en los supuestos confirmados |
 | `tipo` | `web`, `escritorio`, `dotfiles` u `otro` |
+| `aplicacion` | Opcional. Dónde haces los commits. Si falta: GitHub Desktop, o Desktop Plus en Linux |
+| `documentos` | Opcional. Otros documentos donde buscar supuestos, además de las specs |
 | `hooks` | `bloquea`, `avisa` o `apagado`. `modelo` y `pasos` solo avisan |
 
 `.worktreeinclude` es opcional: lista los archivos ignorados por git que se copian a cada worktree. Si no existe, se copia `.env`.
@@ -243,7 +252,7 @@ Cada proyecto guarda la suya en `.camt/config.json`:
 | Archivo de `camt/` | Qué hace |
 |---|---|
 | `evento.py` | Recibe cada aviso de Claude Code y llama al hook que corresponde |
-| `carpeta.py`, `principal.py`, `guardia.py`, `supuestos.py`, `modelo.py`, `pasos.py` | Un hook cada uno |
+| `carpeta.py`, `principal.py`, `guardia.py`, `supuestos.py`, `respuestas.py`, `modelo.py`, `pasos.py` | Un hook cada uno |
 | `iniciar.py`, `worktrees.py`, `inventario.py` | Las órdenes |
 | `deteccion.py` | Reconoce un proyecto nuevo y hooks sin decidir |
 | `comun.py` | Lo que comparten los demás |
@@ -291,6 +300,7 @@ La lista completa y sus motivos están en [docs/diseno.md](docs/diseno.md).
 - **Windows:** los hooks llaman a `/usr/bin/python3`, que ahí no existe.
 - **Equipos para Pixi:** Linux x86_64 y Mac con Apple Silicon.
 - **Terminal:** los hooks reconocen las órdenes habituales, no lo que hace un programa por dentro. Evitan descuidos; no son una barrera de seguridad.
+- **Programas que se abren desde otra carpeta:** los hooks ven lo que hace Claude, no lo que instala una aplicación al abrirse.
 - **Puertos:** se asignan, pero el comando del servidor tiene que usarlos.
 - **Merge:** se comprueba que la rama no choque y que sus tareas estén terminadas. Que funcione lo compruebas tú.
 

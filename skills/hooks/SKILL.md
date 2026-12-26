@@ -16,6 +16,7 @@ description: Revisa los hooks que ya tiene un proyecto, encuentra los rotos, rep
 | `ROTO` | Averigua por qué y propón el arreglo |
 | `SIN CONECTAR` | Git no lo ejecuta en este equipo. Explica cómo conectarlo |
 | `REPETIDO` | Lee los dos y compáralos. Di qué hace el propio que el de CAMT no hace |
+| `COMPARAR` | El archivo actúa en varios momentos y solo una parte se parece a CAMT. Lee cada parte por separado; no lo retires entero |
 | `PROPIO` | Se queda. Di en una línea para qué sirve |
 | `NUEVO` | CAMT lo trae y el proyecto no ha decidido. Explícalo y pregunta |
 
@@ -27,6 +28,7 @@ Presenta una tabla con tu recomendación para cada uno: conservar, actualizar, r
 - **Reemplazar un repetido:** solo si el de CAMT cubre todo lo que hace el propio. Si el propio hace algo más, consérvalo o deja solo esa parte. Primero enciende el de CAMT y prueba que actúa; después retira el propio de `.claude/settings.json`, su archivo y sus pruebas.
 - **Nunca dejes los dos encendidos** ni el proyecto sin ninguno.
 - **Encender o apagar uno de CAMT:** añade `poner HOOK MODO` a la orden de arriba. El modo es `bloquea`, `avisa` o `apagado`.
+- **Después de activar CAMT,** ejecuta las revisiones propias del proyecto, como su pre-commit o sus pruebas de documentación: pueden pedir que se describa la carpeta `.camt/`.
 - No toques los hooks marcados «tu equipo» salvo que la persona lo pida.
 
 ## 3. Aprender uno nuevo

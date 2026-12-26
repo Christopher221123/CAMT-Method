@@ -188,7 +188,7 @@ class Comandos(Base):
 
     def test_revisar_limpio(self):
         self.crear("001-portada")
-        self.assertIn("git worktree remove", self.camt("revisar", "001-portada"))
+        self.assertIn("puede borrar la carpeta", self.camt("revisar", "001-portada"))
 
     def test_activar_no_pisa_la_configuracion(self):
         self.escribir(".camt/config.json", '{"hooks": {"carpeta": "avisa"}, "otro": 1}')
@@ -286,7 +286,7 @@ class Guardia(Base):
         self.assertIn("002-lector", r.stdout)
 
     def test_modo_apagado(self):
-        todos = {h: "apagado" for h in ("carpeta", "git", "supuestos", "modelo", "pasos", "principal")}
+        todos = {h: "apagado" for h in ("carpeta", "git", "supuestos", "modelo", "pasos", "principal", "respuestas")}
         self.escribir(".camt/config.json", json.dumps({"hooks": todos}), en=self.a)
         self.assertEqual(self.editar(self.a, self.b / "app.py"), 0)
         self.assertEqual(self.inicio(self.a), "")

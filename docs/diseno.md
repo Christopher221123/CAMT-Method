@@ -69,6 +69,7 @@ Spec Kit deja varios controles a la buena voluntad de Claude. Los hooks los vuel
 | 11 | README al día | Si cambió la estructura o el uso, exige actualizar el README | Bloquea |
 | 18 | Requisito con prueba | Señala requisitos obligatorios sin una prueba que los cite | Avisa |
 | 19 | Cierre real | Impide cerrar una spec con tareas pendientes o sin la prueba de la persona | Bloquea |
+| 27 | Sin órdenes de git | Pide a Claude explicar los pasos en la aplicación de la persona, sin órdenes de terminal | Bloquea |
 | 25 | Pasos de git | Dice cuándo hacer commit, push o merge y qué se puede borrar | Avisa |
 | 20 | Apagar lo encendido | Cierra el servidor de pruebas que encendió Claude | Automático |
 
@@ -231,7 +232,7 @@ Un hook no puede hacer un análisis completo por sí solo: es un programa corto.
 
 ## 11. Orden de construcción
 
-**Hecho:** 3, 5, 22, 24, 25, 26, la revisión de hooks existentes y la detección de proyectos nuevos del 23, con `/camt:iniciar`. **Falta:** lo demás, incluido el asesor. El orden de lo que falta es una **(propuesta)**.
+**Hecho:** 3, 5, 22, 24, 25, 26, 27, la revisión de hooks existentes y la detección de proyectos nuevos del 23, con `/camt:iniciar`. **Falta:** lo demás, incluido el asesor. El orden de lo que falta es una **(propuesta)**.
 
 | Entrega | Hooks | Resultado |
 |---|---|---|

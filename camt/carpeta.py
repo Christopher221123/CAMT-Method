@@ -8,7 +8,7 @@ import shlex
 import time
 from pathlib import Path
 
-from comun import cambiados, carpetas, configuracion, duena, ficha, git, modo, puertos, raiz_de, rama_principal, sesion_de
+from comun import cambiados, carpetas, configuracion, duena, ficha, git, modo, puertos, raiz_de, rama_principal, sesion_de, trabajo_ajeno
 
 CAMBIAN = {"rm", "mv", "tee", "truncate", "touch", "chmod", "chown", "rmdir", "mkdir", "unlink"}  # cualquier argumento
 COPIAN = {"cp", "rsync", "install", "ln"}  # solo el destino, que va al final
@@ -61,6 +61,11 @@ def al_abrir(datos):
     rama = next(c["rama"] for c in lista if c["ruta"] == mia)
     texto = [f"Carpeta: {mia}", f"Rama: {rama}", f"Spec activa: {_spec(mia) or 'ninguna'}",
              f"Puertos: {persona} para el servidor de la persona, {claude} para el de Claude"]
+    ajeno = trabajo_ajeno(raiz, next(c for c in lista if c["ruta"] == mia), lista)
+    if ajeno:
+        texto.append(f"Atención: esta carpeta es de la rama {ajeno}, pero tiene abierta {rama}. Díselo a la persona antes de trabajar.")
+    if not (mia / ".camt" / "config.json").is_file():
+        texto.append(f"Esta rama no tiene configuración de CAMT: usa la de {rama_principal(raiz)}.")
     otras = [c for c in lista if c["ruta"] != mia]
     if otras:
         texto.append("Otras carpetas de este repositorio, donde no debes escribir:")
