@@ -18,10 +18,12 @@ def _permiso(raiz, datos):
 def mensaje(datos):
     """Guarda el permiso de este pedido y retira el del anterior. Los avisos automáticos, que empiezan con «<», no cuentan."""
     texto, raiz = datos.get("prompt") or "", raiz_de(datos.get("cwd") or ".")
-    if not raiz or texto.lstrip().startswith("<") or configuracion(raiz) is None:
+    permite = bool(PERMISO.search(texto))
+    # El permiso se guarda aunque el proyecto no use CAMT todavía: puede activarse en este mismo pedido.
+    if not raiz or texto.lstrip().startswith("<") or not permite and configuracion(raiz) is None:
         return
     nota = _permiso(raiz, datos)
-    if PERMISO.search(texto):
+    if permite:
         nota.write_text("sí", encoding="utf-8")
     elif nota.exists():
         nota.unlink()

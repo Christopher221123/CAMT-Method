@@ -45,6 +45,21 @@ class Principal(Base):
         self.decir("ahora otra cosa")
         self.assertEqual(self.editar(self.repo, self.repo / "app.py"), 2)
 
+    def test_el_permiso_vale_aunque_camt_se_active_en_ese_mismo_pedido(self):
+        config = self.repo / ".camt/config.json"
+        texto = config.read_text()
+        config.unlink()
+        self.decir("permito main\n\nactiva CAMT aquí")
+        config.write_text(texto)
+        self.assertEqual(self.editar(self.repo, self.repo / "app.py"), 0)
+        self.decir("ahora otra cosa")
+        self.assertEqual(self.editar(self.repo, self.repo / "app.py"), 2)
+
+    def test_sin_camt_ni_permiso_no_deja_rastro(self):
+        (self.repo / ".camt/config.json").unlink()
+        self.decir("hola")
+        self.assertFalse((self.repo / ".git/camt").exists())
+
     def test_no_se_confunde_con_el_permiso(self):
         for texto in ("no permito main", "¿qué hace permito main?", "<doc>\npermito main\n</doc>"):
             self.decir(texto)

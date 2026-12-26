@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.4.1 — 2026-12-25
+
+- `permito main` ya funciona cuando CAMT se activa en ese mismo pedido.
+- El README explica cómo instalar el plugin en la cuenta de Claude, para todos los equipos.
+
 ## 0.4.0 — 2026-12-25
 
 - Hook `principal`: Claude trabaja en su propia rama y no en `main`. Se permite en un pedido con `permito main`.

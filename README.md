@@ -59,9 +59,14 @@ Los hooks acompañan todo el recorrido. Claude propone y programa; las decisione
 
 **Requisitos:** Claude Code, git 2.38 o superior y Python 3.9 o superior en `/usr/bin/python3`. En macOS vienen con las herramientas de Xcode.
 
-**Desde GitHub (recomendado).** Se actualiza con cada push. En una terminal:
+**En tu cuenta de Claude (recomendado).** Se instala una vez y llega a Claude Code en todos los equipos donde uses esa cuenta:
 
-1. Añade este repositorio como catálogo e instala el plugin:
+1. En [claude.ai/plugins](https://claude.ai/plugins), elige **Add** → **Add marketplace** → **Add from a repository**.
+2. Pega `https://github.com/Christopher221123/CAMT-Method` y activa **Sync automatically** si aparece.
+3. Busca **CAMT Method** en el catálogo `camt` y pulsa **Install**. Añadir el catálogo no instala el plugin.
+4. Abre una sesión nueva de Claude Code y escribe `/camt`: deben salir las órdenes.
+
+**Solo en un equipo, desde la terminal:**
 
 ```bash
 claude plugin marketplace add Christopher221123/CAMT-Method
@@ -71,11 +76,11 @@ claude plugin marketplace add Christopher221123/CAMT-Method
 claude plugin install camt@camt
 ```
 
-2. Enciende la actualización automática: abre `claude`, escribe `/plugin`, entra en **Marketplaces**, elige `camt` y activa la actualización automática. Viene apagada.
+La actualización automática viene apagada: se enciende en `claude`, con `/plugin` → **Marketplaces** → `camt`.
 
-**Con un ZIP.** Sube la carpeta comprimida en [claude.ai/plugins](https://claude.ai/plugins), con **Add** y **Upload plugin**. Hay que repetirlo en cada cambio.
+Usa **una sola** forma. Si están las dos, Claude Code carga la del equipo, que puede quedarse atrasada.
 
-Usa **una sola** forma. Con las dos, los hooks se ejecutarían dos veces.
+Instalar no es activar: en cada proyecto se enciende una vez con `/camt:iniciar`, o con `/camt:hooks` si ya tenía hooks.
 
 **Aplicación para git**
 
@@ -255,9 +260,9 @@ Usan repositorios temporales. No tocan tus proyectos ni usan internet.
 
 1. Anota el cambio en [CHANGELOG.md](CHANGELOG.md) y ejecuta las pruebas.
 2. Une el cambio a `main` y haz push. Cada commit de `main` cuenta como versión nueva: no hay que cambiar ningún número.
-3. Abre una sesión nueva de Claude Code. Con la actualización automática encendida, no hay que hacer más.
+3. Abre una sesión nueva de Claude Code. Con la sincronización automática encendida, no hay que hacer más.
 
-Para actualizar a mano:
+Para no esperar, usa **Check for updates** en claude.ai. Si lo instalaste desde la terminal:
 
 ```bash
 claude plugin marketplace update camt
