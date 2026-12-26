@@ -48,6 +48,7 @@ Spec Kit deja varios controles a la buena voluntad de Claude. Los hooks los vuel
 | 26 | Fuera de main | Hace que Claude trabaje en su propia rama y no en la principal | Bloquea |
 | 16 | Resumen para decidir | No acepta una aprobación si la spec no tiene un resumen sencillo: qué se hará, qué no y qué se decide | Bloquea |
 | 22 | Carpeta correcta | No deja que Claude edite archivos de otro worktree | Bloquea |
+| 28 | Un solo método | Spec Kit dirige y superpowers ayuda, sin repetir trabajo | Bloquea |
 | 24 | Modelo adecuado | Recomienda un modelo al empezar cada etapa de Spec Kit | Avisa |
 | 17 | Análisis antes de construir | Exige haber buscado contradicciones entre spec, plan y tareas | Bloquea |
 
@@ -232,7 +233,7 @@ Un hook no puede hacer un análisis completo por sí solo: es un programa corto.
 
 ## 11. Orden de construcción
 
-**Hecho:** 3, 5, 22, 24, 25, 26, 27, la revisión de hooks existentes y la detección de proyectos nuevos del 23, con `/camt:iniciar`. **Falta:** lo demás, incluido el asesor. El orden de lo que falta es una **(propuesta)**.
+**Hecho:** 3, 5, 22, 24, 25, 26, 27, 28, el registro de problemas, la revisión de hooks existentes y la detección de proyectos nuevos del 23, con `/camt:iniciar`. **Falta:** lo demás, incluido el asesor. El orden de lo que falta es una **(propuesta)**.
 
 | Entrega | Hooks | Resultado |
 |---|---|---|

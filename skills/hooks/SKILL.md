@@ -29,6 +29,7 @@ Presenta una tabla con tu recomendación para cada uno: conservar, actualizar, r
 - **Nunca dejes los dos encendidos** ni el proyecto sin ninguno.
 - **Encender o apagar uno de CAMT:** añade `poner HOOK MODO` a la orden de arriba. El modo es `bloquea`, `avisa` o `apagado`.
 - **Después de activar CAMT,** ejecuta las revisiones propias del proyecto, como su pre-commit o sus pruebas de documentación: pueden pedir que se describa la carpeta `.camt/`.
+- **Si usa Spec Kit y superpowers,** comprueba que `CLAUDE.md` diga cuál dirige. Si no lo dice, propón copiar la sección «Quién hace qué» de [la plantilla](${CLAUDE_PLUGIN_ROOT}/plantillas/CLAUDE.md).
 - No toques los hooks marcados «tu equipo» salvo que la persona lo pida.
 
 ## 3. Aprender uno nuevo

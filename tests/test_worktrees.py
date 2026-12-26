@@ -286,7 +286,7 @@ class Guardia(Base):
         self.assertIn("002-lector", r.stdout)
 
     def test_modo_apagado(self):
-        todos = {h: "apagado" for h in ("carpeta", "git", "supuestos", "modelo", "pasos", "principal", "respuestas")}
+        todos = {h: "apagado" for h in ("carpeta", "git", "supuestos", "modelo", "pasos", "principal", "respuestas", "metodo")}
         self.escribir(".camt/config.json", json.dumps({"hooks": todos}), en=self.a)
         self.assertEqual(self.editar(self.a, self.b / "app.py"), 0)
         self.assertEqual(self.inicio(self.a), "")

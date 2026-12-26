@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.6.0 — 2026-12-26
+
+- `/camt:entender`: analiza un pedido antes de la spec, con sus contradicciones y huecos.
+- Hook `metodo`: Spec Kit dirige y superpowers ayuda a depurar, probar y revisar. Evita las seis skills que repetirían el trabajo.
+- `/camt:informe`: los hooks anotan solos sus bloqueos, avisos y fallos, y el informe los resume para mejorar el método.
+- En los repositorios que no usan CAMT ya no se crea ninguna carpeta dentro de `.git`.
+
 ## 0.5.0 — 2026-12-25
 
 Mejoras a partir del uso en proyectos reales.

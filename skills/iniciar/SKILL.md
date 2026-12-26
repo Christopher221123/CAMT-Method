@@ -22,8 +22,9 @@ Pixi, Spec-Driven Development y los hooks ya están decididos: no los vuelvas a 
 4. **Primer commit.** Pide a la persona que lo haga en GitHub Desktop (en Arch Linux, Desktop Plus: `yay -S desktop-plus-bin`) y que publique el repositorio como privado, salvo que quiera otra cosa.
 5. **Constitución.** Usa `/speckit-constitution` con [los principios base](${CLAUDE_PLUGIN_ROOT}/plantillas/constitucion-base.md) y pregunta qué reglas propias necesita el proyecto. Si las órdenes `/speckit-…` no aparecen, pide abrir una sesión nueva en esa carpeta.
    Después ejecuta las revisiones propias del proyecto, si tiene: pueden pedir que se describa `.camt/`.
-6. **Primera spec.** Sigue con `/speckit-specify`. Las tecnologías se deciden en `/speckit-plan`, con al menos dos opciones, fuentes consultadas, un caso real y tu recomendación.
-7. Completa el `README.md` conforme se decidan las cosas. No inventes lo pendiente.
+6. **Primera spec.** Si la idea es larga o ambigua, usa antes la skill `camt:entender`. Sigue con `/speckit-specify`. Las tecnologías se deciden en `/speckit-plan`, con al menos dos opciones, fuentes consultadas, un caso real y tu recomendación.
+7. Si algo del método estorba o falta, anótalo con la skill `camt:informe`.
+8. Completa el `README.md` conforme se decidan las cosas. No inventes lo pendiente.
 
 ## Hooks que quedan activos
 
@@ -34,6 +35,7 @@ Pixi, Spec-Driven Development y los hooks ya están decididos: no los vuelvas a 
 | `git` | Commits, uniones y envíos los hace la persona |
 | `supuestos` | Rechaza supuestos sin confirmar en las specs |
 | `respuestas` | Claude explica los pasos de git en la aplicación, sin órdenes de terminal |
+| `metodo` | Spec Kit dirige; superpowers solo ayuda a depurar, probar y revisar |
 | `modelo` | Recomienda un modelo en cada etapa |
 | `pasos` | Dice cuándo hacer commit, push o merge |
 

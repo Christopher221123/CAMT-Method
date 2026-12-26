@@ -10,7 +10,7 @@ PUERTO_PERSONA = 8000
 PUERTO_CLAUDE = 8100
 MAX_CARPETAS = 100
 SE_REINSTALA = {".pixi", ".tools", "node_modules", "vendor", "__pycache__", ".venv", "build", "dist", "target"}
-INICIAL = {"persona": "la persona", "hooks": {"carpeta": "bloquea", "principal": "bloquea", "git": "bloquea", "supuestos": "bloquea", "respuestas": "bloquea", "modelo": "avisa", "pasos": "avisa"}}
+INICIAL = {"persona": "la persona", "hooks": {"carpeta": "bloquea", "principal": "bloquea", "git": "bloquea", "supuestos": "bloquea", "respuestas": "bloquea", "metodo": "bloquea", "modelo": "avisa", "pasos": "avisa"}}
 MODOS = ("bloquea", "avisa", "apagado")
 DISPONIBLES = {
     "carpeta": "evita que Claude escriba en la carpeta de otra rama",
@@ -18,6 +18,7 @@ DISPONIBLES = {
     "git": "en git y GitHub, Claude solo consulta y crea ramas o worktrees",
     "supuestos": "rechaza supuestos sin confirmar en las specs y en los documentos que elijas",
     "respuestas": "Claude explica los pasos de git en tu aplicación, sin órdenes de terminal",
+    "metodo": "Spec Kit dirige y superpowers ayuda, sin repetir trabajo",
     "modelo": "recomienda un modelo en cada etapa de Spec Kit",
     "pasos": "dice cuándo hacer commit, push o merge y qué se puede borrar",
 }
@@ -77,6 +78,11 @@ def estado(raiz):
     p = (p if p.is_absolute() else Path(raiz) / p).resolve() / "camt"
     p.mkdir(exist_ok=True)
     return p
+
+
+def en_uso(raiz):
+    """Si CAMT ya actuó en este repositorio. Evita dejar rastro en los que no lo usan."""
+    return (Path(raiz, git("rev-parse", "--git-common-dir", en=raiz)) / "camt").is_dir()
 
 
 def rama_principal(raiz):

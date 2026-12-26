@@ -12,6 +12,23 @@ Spec-Driven Development con GitHub Spec Kit:
 - **Decisiones con evidencia:** al menos dos opciones, fuentes que hayas consultado, un caso real que lo use y tu recomendación. Si no encuentras un caso real, dilo.
 - No edites `.claude/skills/speckit-*` ni lo generado en `.specify/`.
 
+- Si el método estorba o le falta algo, anótalo con `/camt:informe`.
+
+## Quién hace qué
+**Spec Kit dirige.** superpowers ayuda donde Spec Kit no llega. Esta sección manda sobre las instrucciones de cualquier skill.
+
+| Momento | Se usa |
+|---|---|
+| La idea no está clara | `/camt:entender` y después `/speckit-specify` |
+| Spec, plan y tareas | Spec Kit. No uses `superpowers:brainstorming` ni `superpowers:writing-plans` |
+| Programar | `/speckit-implement`, con `superpowers:test-driven-development` |
+| Algo falla | `superpowers:systematic-debugging`, con dos intentos como máximo. Si el error está en la spec o en el plan, se corrige ahí |
+| Antes de decir «listo» | `superpowers:verification-before-completion` y `/speckit-converge` |
+| Revisar | `superpowers:requesting-code-review`, con el ayudante `camt:revisor` |
+| Ramas, carpetas, commits y uniones | `/camt:worktree` y `/camt:git` |
+
+Aunque una skill lo pida, los commits los hace {{persona}} y ante una duda se pregunta. Si superpowers no está instalado, sigue los mismos pasos sin sus skills.
+
 ## Entorno
 Todo con Pixi: `scripts/pixi run <comando>`. No instales nada global.
 

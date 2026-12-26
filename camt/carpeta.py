@@ -8,7 +8,7 @@ import shlex
 import time
 from pathlib import Path
 
-from comun import cambiados, carpetas, configuracion, duena, ficha, git, modo, puertos, raiz_de, rama_principal, sesion_de, trabajo_ajeno
+from comun import cambiados, carpetas, configuracion, duena, en_uso, ficha, git, modo, puertos, raiz_de, rama_principal, sesion_de, trabajo_ajeno
 
 CAMBIAN = {"rm", "mv", "tee", "truncate", "touch", "chmod", "chown", "rmdir", "mkdir", "unlink"}  # cualquier argumento
 COPIAN = {"cp", "rsync", "install", "ln"}  # solo el destino, que va al final
@@ -99,7 +99,7 @@ def antes(datos):
     """(modo, motivo) si la acción escribe en otra carpeta del repositorio; None si puede seguir."""
     cwd = Path(datos.get("cwd") or ".")
     raiz = raiz_de(cwd)
-    if not raiz:
+    if not raiz or not en_uso(raiz) and configuracion(raiz) is None:
         return None
     lista = carpetas(raiz)
     if not lista:

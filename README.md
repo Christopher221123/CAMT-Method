@@ -27,18 +27,19 @@ Un *hook* es un programa corto que se ejecuta en un momento concreto, por ejempl
 2. [Instalación](#instalación)
 3. [Órdenes](#órdenes)
 4. [Hooks](#hooks)
-5. [Iniciar un proyecto](#iniciar-un-proyecto)
-6. [Usarlo en un proyecto que ya existe](#usarlo-en-un-proyecto-que-ya-existe)
-7. [Ramas y worktrees](#ramas-y-worktrees)
-8. [Qué hacer en git y cuándo](#qué-hacer-en-git-y-cuándo)
-9. [Elegir el modelo](#elegir-el-modelo)
-10. [Configuración](#configuración)
-11. [Estructura del repositorio](#estructura-del-repositorio)
-12. [Pruebas](#pruebas)
-13. [Actualizar el plugin](#actualizar-el-plugin)
-14. [Hoja de ruta](#hoja-de-ruta)
-15. [Limitaciones conocidas](#limitaciones-conocidas)
-16. [Licencia](#licencia)
+5. [Spec Kit y superpowers](#spec-kit-y-superpowers)
+6. [Iniciar un proyecto](#iniciar-un-proyecto)
+7. [Usarlo en un proyecto que ya existe](#usarlo-en-un-proyecto-que-ya-existe)
+8. [Ramas y worktrees](#ramas-y-worktrees)
+9. [Qué hacer en git y cuándo](#qué-hacer-en-git-y-cuándo)
+10. [Elegir el modelo](#elegir-el-modelo)
+11. [Configuración](#configuración)
+12. [Estructura del repositorio](#estructura-del-repositorio)
+13. [Pruebas](#pruebas)
+14. [Actualizar el plugin](#actualizar-el-plugin)
+15. [Hoja de ruta](#hoja-de-ruta)
+16. [Limitaciones conocidas](#limitaciones-conocidas)
+17. [Licencia](#licencia)
 
 ---
 
@@ -99,9 +100,11 @@ yay -S desktop-plus-bin
 |---|---|
 | `/camt:iniciar` | Prepara un proyecto. También se activa al decir «vamos a iniciar un proyecto» |
 | `/camt:hooks` | Revisa los hooks que ya existen, los actualiza y enseña nuevos |
+| `/camt:entender` | Analiza un pedido: contradicciones, huecos y preguntas antes de la spec |
 | `/camt:worktree` | Abre otra rama en su propia carpeta |
 | `/camt:git` | Dice cuándo hacer commit, push o merge, y qué se puede borrar |
 | `/camt:modelo` | Recomienda el modelo de Claude para cada tarea |
+| `/camt:informe` | Resume los problemas que hubo al usar CAMT, para mejorarlo |
 
 ## Hooks
 
@@ -112,10 +115,29 @@ yay -S desktop-plus-bin
 | `git` | Antes de usar la terminal | En git y GitHub, Claude solo consulta y crea ramas o worktrees. Lo demás es de la persona | Bloquea |
 | `supuestos` | Después de editar una spec y al terminar | Rechaza lo que se dio por hecho sin confirmar | Bloquea |
 | `respuestas` | Al terminar cada respuesta | Pide a Claude explicar los pasos de git en tu aplicación, sin órdenes de terminal | Bloquea |
+| `metodo` | Antes de usar una skill | Spec Kit dirige y superpowers ayuda, sin repetir trabajo | Bloquea |
 | `modelo` | Al empezar una etapa de Spec Kit | Recomienda un modelo si conviene cambiar | Avisa |
 | `pasos` | Al terminar cada respuesta | Avisa cuando cambia lo que toca hacer en git | Avisa |
 
 En un repositorio que no usa CAMT Method, ningún hook bloquea nada.
+
+**Registro:** los bloqueos, avisos y fallos se anotan en `.git/camt/bitacora.jsonl`. Es solo de tu equipo, no se sube a GitHub y no guarda las órdenes ni el contenido de los archivos.
+
+## Spec Kit y superpowers
+
+[Spec Kit](https://github.com/github/spec-kit) dirige el proyecto. [superpowers](https://github.com/obra/superpowers) es opcional y ayuda donde Spec Kit no llega. Cada momento tiene un solo responsable:
+
+| Momento | Responsable |
+|---|---|
+| Aclarar la idea | `/camt:entender` |
+| Spec, plan, tareas y cierre | Spec Kit |
+| Programar con pruebas primero | Spec Kit, con `test-driven-development` de superpowers |
+| Encontrar la causa de un error | `systematic-debugging` de superpowers |
+| Comprobar antes de decir «listo» | `verification-before-completion` de superpowers |
+| Revisar el código | `requesting-code-review` de superpowers, con el ayudante `camt:revisor` |
+| Ramas, carpetas y pasos de git | CAMT |
+
+En un proyecto con Spec Kit, el hook `metodo` impide que Claude elija seis skills de superpowers que harían lo mismo por otro camino: `brainstorming`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `using-git-worktrees` y `finishing-a-development-branch`. Sin Spec Kit, superpowers trabaja completo.
 
 ## Iniciar un proyecto
 
@@ -219,6 +241,7 @@ Cada proyecto guarda la suya en `.camt/config.json`:
     "git": "bloquea",
     "supuestos": "bloquea",
     "respuestas": "bloquea",
+    "metodo": "bloquea",
     "modelo": "avisa",
     "pasos": "avisa"
   }
@@ -252,8 +275,8 @@ Cada proyecto guarda la suya en `.camt/config.json`:
 | Archivo de `camt/` | Qué hace |
 |---|---|
 | `evento.py` | Recibe cada aviso de Claude Code y llama al hook que corresponde |
-| `carpeta.py`, `principal.py`, `guardia.py`, `supuestos.py`, `respuestas.py`, `modelo.py`, `pasos.py` | Un hook cada uno |
-| `iniciar.py`, `worktrees.py`, `inventario.py` | Las órdenes |
+| `carpeta.py`, `principal.py`, `guardia.py`, `supuestos.py`, `respuestas.py`, `metodo.py`, `modelo.py`, `pasos.py` | Un hook cada uno |
+| `iniciar.py`, `worktrees.py`, `inventario.py`, `informe.py` | Las órdenes |
 | `deteccion.py` | Reconoce un proyecto nuevo y hooks sin decidir |
 | `comun.py` | Lo que comparten los demás |
 
