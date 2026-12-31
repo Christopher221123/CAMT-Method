@@ -10,7 +10,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from comun import DISPONIBLES, Aviso, configuracion, en_uso, estado, git, modo, raiz_de, version
+from comun import DISPONIBLES, Aviso, configuracion, en_uso, estado, git, mal_escritos, modo, raiz_de, version
 
 NOMBRE = {"guardia": "git"}  # el archivo del hook «git»
 TOPE = 1_000_000
@@ -51,6 +51,8 @@ def mostrar(raiz, desde):
     config, hechos = configuracion(raiz), leer(raiz, desde)
     print(version())
     print("Hooks: " + ", ".join(f"{h} {modo(config, h)}" for h in DISPONIBLES))
+    for texto in mal_escritos:
+        print("Atención: " + texto)
     if not hechos:
         print("Registro sin nada anotado" + (f" desde {desde}." if desde else "."))
         return 0

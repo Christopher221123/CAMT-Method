@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.6.1 — 2026-12-31
+
+- Un modo mal escrito en `.camt/config.json` ahora cuenta como `bloquea` y se avisa para corregirlo. Antes dejaba pasar `git commit`.
+- Un hook que falla por dentro ya no desactiva los demás.
+
 ## 0.6.0 — 2026-12-26
 
 - `/camt:entender`: analiza un pedido antes de la spec, con sus contradicciones y huecos.

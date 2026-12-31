@@ -12,6 +12,7 @@ MAX_CARPETAS = 100
 SE_REINSTALA = {".pixi", ".tools", "node_modules", "vendor", "__pycache__", ".venv", "build", "dist", "target"}
 INICIAL = {"persona": "la persona", "hooks": {"carpeta": "bloquea", "principal": "bloquea", "git": "bloquea", "supuestos": "bloquea", "respuestas": "bloquea", "metodo": "bloquea", "modelo": "avisa", "pasos": "avisa"}}
 MODOS = ("bloquea", "avisa", "apagado")
+mal_escritos = []  # modos inválidos vistos en esta ejecución, para avisar
 DISPONIBLES = {
     "carpeta": "evita que Claude escriba en la carpeta de otra rama",
     "principal": "Claude trabaja en su propia rama, no en main",
@@ -133,11 +134,14 @@ def persona(config):
 
 
 def modo(config, hook):
-    """bloquea, avisa o apagado."""
+    """bloquea, avisa o apagado. Un modo mal escrito cuenta como bloquea: ante la duda no se permite."""
     valor = (config or {}).get("hooks", {}).get(hook, "apagado")
-    if valor not in MODOS:
-        raise Aviso(f"En .camt/config.json, «{hook}» debe decir bloquea, avisa o apagado.")
-    return valor
+    if valor in MODOS:
+        return valor
+    texto = f"En .camt/config.json, «{hook}» debe decir bloquea, avisa o apagado. Mientras no se corrija, actúa como bloquea."
+    if texto not in mal_escritos:
+        mal_escritos.append(texto)
+    return "bloquea"
 
 
 def puertos(raiz, lista=None):
