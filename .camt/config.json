@@ -1,0 +1,14 @@
+{
+  "persona": "Christopher221123",
+  "tipo": "otro",
+  "hooks": {
+    "carpeta": "bloquea",
+    "principal": "bloquea",
+    "git": "bloquea",
+    "supuestos": "apagado",
+    "respuestas": "bloquea",
+    "metodo": "apagado",
+    "modelo": "apagado",
+    "pasos": "avisa"
+  }
+}

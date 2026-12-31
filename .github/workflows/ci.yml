@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      # El mismo Python con el que Claude Code ejecuta los hooks (hooks/hooks.json)
+      - run: /usr/bin/python3 --version && git --version
+      - run: /usr/bin/python3 -m unittest discover -s tests -t .
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Versión fija. No necesita credenciales ni gasta uso.
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - run: claude plugin validate .
+
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: El plugin no cambia sin CHANGELOG.md
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cambios=$(git diff --name-only --no-renames "$BASE...$HEAD")
+          if grep -qE '^(skills|agents|hooks|camt)/' <<<"$cambios" && ! grep -qx 'CHANGELOG.md' <<<"$cambios"; then
+            echo "::error::Cambió skills/, agents/, hooks/ o camt/ sin cambiar CHANGELOG.md"
+            exit 1
+          fi
+
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Skills y agents no cambian sin evals
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          CUERPO: ${{ github.event.pull_request.body }}
+        run: |
+          cambios=$(git diff --name-only --no-renames "$BASE...$HEAD")
+          if grep -qE '^(skills|agents)/' <<<"$cambios" && ! grep -q '^evals/' <<<"$cambios" \
+             && ! grep -qE '^Excepción evals:[[:space:]]*[^[:space:]]' <<<"$CUERPO"; then
+            echo "::error::Cambió skills/ o agents/ sin cambiar evals/. Si está justificado, añade al PR: Excepción evals: motivo"
+            exit 1
+          fi
+
+  config-camt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: .camt/config.json protege git y main
+        shell: python
+        run: |
+          import json, sys
+          modos = ("bloquea", "avisa", "apagado")
+          try:
+              with open(".camt/config.json", encoding="utf-8") as f:
+                  hooks = json.load(f)["hooks"]
+              errores = [f"{h}: modo inválido {m!r}" for h, m in hooks.items() if m not in modos]
+              errores += [f"{h}: no puede estar apagado" for h in ("git", "principal") if hooks.get(h, "apagado") == "apagado"]
+          except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+              errores = [f"no se pudo leer: {type(e).__name__}"]
+          for e in errores:
+              print("::error file=.camt/config.json::" + e)
+          sys.exit(1 if errores else 0)
