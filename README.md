@@ -262,10 +262,13 @@ Cada proyecto guarda la suya en `.camt/config.json`:
 
 ```text
 .
+├── .camt/              # CAMT activado en su propio repositorio
 ├── .claude-plugin/     # datos del plugin y de su catálogo
+├── .github/            # plantillas de issue y PR, y comprobaciones automáticas
 ├── agents/             # ayudantes con su modelo
 ├── camt/               # el código de los hooks y las órdenes
 ├── docs/               # diseño y decisiones
+├── evals/              # casos de prueba de skills y ayudantes
 ├── hooks/              # qué se ejecuta en cada momento
 ├── plantillas/         # archivos iniciales de un proyecto
 ├── skills/             # las órdenes /camt:…
@@ -288,10 +291,12 @@ python3 -m unittest discover -s tests -t .
 
 Usan repositorios temporales. No tocan tus proyectos ni usan internet.
 
+Las skills y los ayudantes se prueban con `claude plugin eval`, que gasta el límite de uso de tu plan. Cómo se desarrolla CAMT: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Actualizar el plugin
 
 1. Anota el cambio en [CHANGELOG.md](CHANGELOG.md) y ejecuta las pruebas.
-2. Une el cambio a `main` y haz push. Cada commit de `main` cuenta como versión nueva: no hay que cambiar ningún número.
+2. Abre un Pull Request y únelo cuando los checks pasen (ver [CONTRIBUTING.md](CONTRIBUTING.md)). Cada commit de `main` cuenta como versión nueva: el plugin no lleva número en `plugin.json`.
 3. Abre una sesión nueva de Claude Code. Con la sincronización automática encendida, no hay que hacer más.
 
 Para no esperar, usa **Check for updates** en claude.ai. Si lo instalaste desde la terminal:
