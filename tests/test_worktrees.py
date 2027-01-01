@@ -291,11 +291,11 @@ class Guardia(Base):
         self.assertEqual(self.editar(self.a, self.b / "app.py"), 0)
         self.assertEqual(self.inicio(self.a), "")
 
-    def test_configuracion_rota_avisa_y_deja_continuar(self):
+    def test_configuracion_rota_avisa_y_sigue_protegiendo(self):
         self.escribir(".camt/config.json", "{roto", en=self.a)
         r = self.hook("antes", self.a, tool_name="Edit", tool_input={"file_path": str(self.b / "app.py")})
-        self.assertEqual(r.returncode, 0)
-        self.assertIn("config.json", json.loads(r.stdout)["systemMessage"])
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertIn("config.json", r.stderr)
 
 
 if __name__ == "__main__":

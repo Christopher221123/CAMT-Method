@@ -20,6 +20,7 @@ import metodo
 import modelo
 import pasos
 import principal
+import proteccion
 import respuestas
 import supuestos
 from comun import Aviso, mal_escritos
@@ -27,6 +28,7 @@ from comun import Aviso, mal_escritos
 QUE = {  # qué se anota de cada hook: el tipo de problema, sin datos
     "carpeta": "quiso escribir en la carpeta de otra rama, o moverla o borrarla",
     "principal": "quiso trabajar en la rama principal",
+    "proteccion": "quiso apagar o debilitar un hook",
     "guardia": "quiso hacer algo que le toca a la persona en git, o cambiar la rama de un worktree",
     "metodo": "quiso usar una skill de superpowers que repite a Spec Kit",
     "supuestos": "dejó supuestos sin confirmar",
@@ -108,6 +110,7 @@ def main(evento):
             decir("SessionStart", contexto=contexto, persona="\n".join(persona))
     elif evento == "mensaje":
         principal.mensaje(datos)
+        proteccion.mensaje(datos)
         consejo, nuevo = modelo.mensaje(datos), deteccion.mensaje(datos)
         persona = (["CAMT: " + consejo] if consejo else []) + de_configuracion(datos)
         if nuevo or persona:
@@ -131,7 +134,7 @@ def main(evento):
         if persona:
             decir(persona="\n".join(persona))
     elif evento == "antes":
-        return resolver("PreToolUse", (metodo.antes, carpeta.antes, principal.antes, guardia.antes), datos)
+        return resolver("PreToolUse", (metodo.antes, proteccion.antes, carpeta.antes, principal.antes, guardia.antes), datos)
     elif evento == "despues":
         if datos.get("tool_name") in ("EnterWorktree", "ExitWorktree"):
             carpeta.olvidar(datos)

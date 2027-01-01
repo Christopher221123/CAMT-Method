@@ -101,19 +101,24 @@ def _heredada(raiz):
     return git("show", f"{base}:.camt/config.json", en=raiz)
 
 
-def configuracion(raiz):
+def configuracion(raiz, estricta=False):
     """La configuración del proyecto, o None si no está activado. Una rama que no la tiene usa la de la rama principal."""
     p = Path(raiz) / ".camt" / "config.json"
-    texto = p.read_text(encoding="utf-8") if p.is_file() else _heredada(raiz)
-    if not texto:
-        return None
     try:
+        texto = p.read_text(encoding="utf-8") if p.is_file() else _heredada(raiz)
+        if not texto and not p.is_file():
+            return None
         datos = json.loads(texto)
         if not isinstance(datos, dict) or not isinstance(datos.get("hooks", {}), dict):
             raise ValueError
         return datos
-    except ValueError:
-        raise Aviso(f"{p} está mal escrito. Mientras no se corrija, los hooks de camt no actúan en esta carpeta.")
+    except ValueError:  # ante la duda no se apaga nada: actúa como en un proyecto recién activado
+        if estricta:
+            raise Aviso(f"{p} está mal escrito. Corrígelo a mano antes de cambiar un hook.")
+        aviso = f"{p} está mal escrito. Mientras no se corrija, los hooks de camt actúan como en un proyecto recién activado."
+        if aviso not in mal_escritos:
+            mal_escritos.append(aviso)
+        return {"hooks": dict(INICIAL["hooks"])}
 
 
 def aplicacion(config):

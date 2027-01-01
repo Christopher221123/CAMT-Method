@@ -54,8 +54,8 @@ class Informe(test_worktrees.Base):
     def test_los_fallos_internos_tambien_se_anotan(self):
         self.activar()
         self.escribir(".camt/config.json", "{roto")
-        self.assertEqual(self.editar(self.repo, self.repo / "app.py"), 0)
-        self.assertEqual(self.registro()[0]["tipo"], "fallo")
+        self.assertEqual(self.editar(self.repo, self.repo / "app.py"), 2)  # rota, sigue protegiendo
+        self.assertIn("fallo", [h["tipo"] for h in self.registro()])
 
     def test_al_abrir_dice_como_anotar(self):
         self.activar()

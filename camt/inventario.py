@@ -11,7 +11,7 @@ import shlex
 import sys
 from pathlib import Path
 
-from comun import DISPONIBLES, INICIAL, MODOS, Aviso, configuracion, git, raiz_de, version
+from comun import DISPONIBLES, INICIAL, MODOS, Aviso, configuracion, git, mal_escritos, raiz_de, version
 
 GUION = re.compile(r"\.(py|sh|bash|js|mjs|cjs|ts|rb|php|lua)$")
 # Cómo reconocer un hook propio que hace lo mismo que uno de CAMT: evento donde actúa, nombre del archivo y contenido.
@@ -132,11 +132,13 @@ def mostrar(raiz):
     for nombre, para_que in DISPONIBLES.items():
         actual = "sin activar" if config is None else config.get("hooks", {}).get(nombre, "NUEVO")
         print(f"  {nombre:<11}{actual:<13}{para_que}")
+    for texto in mal_escritos:
+        print("Atención: " + texto)
     return 0
 
 
 def poner(raiz, hook, modo):
-    config = configuracion(raiz)
+    config = configuracion(raiz, estricta=True)
     if config is None:
         raise Aviso("Este proyecto todavía no usa CAMT.")
     if hook not in DISPONIBLES or modo not in MODOS:

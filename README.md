@@ -119,6 +119,8 @@ yay -S desktop-plus-bin
 | `modelo` | Al empezar una etapa de Spec Kit | Recomienda un modelo si conviene cambiar | Avisa |
 | `pasos` | Al terminar cada respuesta | Avisa cuando cambia lo que toca hacer en git | Avisa |
 
+Además, una protección que no tiene modo: Claude no puede apagar ni debilitar estos hooks, ni editando `.camt/config.json` ni desde la terminal. Lo cambias tú, o lo permites en un solo pedido si empiezas tu mensaje con `permito hooks`. Si el archivo queda mal escrito, los hooks actúan como en un proyecto recién activado y lo avisan.
+
 En un repositorio que no usa CAMT Method, ningún hook bloquea nada.
 
 **Registro:** los bloqueos, avisos y fallos se anotan en `.git/camt/bitacora.jsonl`. Es solo de tu equipo, no se sube a GitHub y no guarda las órdenes ni el contenido de los archivos.
