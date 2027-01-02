@@ -1,6 +1,7 @@
 {
   "persona": "Christopher221123",
   "tipo": "otro",
+  "pr": true,
   "hooks": {
     "carpeta": "bloquea",
     "principal": "bloquea",

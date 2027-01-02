@@ -266,6 +266,7 @@ Cada proyecto guarda la suya en `.camt/config.json`:
 | `tipo` | `web`, `escritorio`, `dotfiles` u `otro` |
 | `aplicacion` | Opcional. Dónde haces los commits. Si falta: GitHub Desktop, o Desktop Plus en Linux |
 | `documentos` | Opcional. Otros documentos donde buscar supuestos, además de las specs |
+| `pr` | Opcional. `true` si a `main` solo se une por Pull Request: `pasos` lo tendrá en cuenta |
 | `hooks` | `bloquea`, `avisa` o `apagado`. `modelo` y `pasos` solo avisan |
 
 `.worktreeinclude` es opcional: lista los archivos ignorados por git que se copian a cada worktree. Si no existe, se copia `.env`.
