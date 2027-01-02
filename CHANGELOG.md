@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.6.4 — 2026-12-31
+
+- Con git anterior a 2.38, `pasos` ya no aconseja unir a ciegas: dice que no pudo comprobar los choques.
+
 ## 0.6.3 — 2026-12-31
 
 - El hook `git` ya no se salta con `git fetch . rama:main`, ni con `git push` dentro de `if`, `while`, `timeout`, `nice`, `xargs`, `find -exec`, backticks o `$(…)`.

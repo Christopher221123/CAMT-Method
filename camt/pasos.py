@@ -37,9 +37,13 @@ def _tareas(raiz, rama):
 
 
 def _union(raiz, base, rama):
-    """(ya está todo en base, archivos que chocarían). Sirve también si se unió juntando los commits en uno."""
+    """(ya está todo en base, archivos que chocarían). Sirve también si se unió juntando los commits en uno.
+
+    Los choques son None si este git no puede saberlo: «merge-tree --write-tree» existe desde git 2.38."""
     if git("merge-base", "--is-ancestor", rama, base, en=raiz, codigo=True) == 0:
         return True, []
+    if git("merge-tree", "--write-tree", "--name-only", "--no-messages", base, rama, en=raiz, codigo=True) not in (0, 1):
+        return False, None
     salida = git("merge-tree", "--write-tree", "--name-only", "--no-messages", base, rama, en=raiz, siempre=True).splitlines()
     if len(salida) > 1:
         return False, [a for a in salida[1:] if a]
@@ -122,6 +126,9 @@ def _paso(raiz, rama, base, lista):
         return paso("pull", f"Haz pull en esta rama: GitHub tiene {_cuenta(detras, 'commit')} que aquí faltan.")
     if hay_github and (not remota or delante):
         return paso("push", "Haz push de esta rama para tener copia en GitHub" + (f": faltan {_cuenta(delante, 'commit')}." if delante else ": todavía no está publicada."))
+    if choques is None:
+        return paso("revisar", "No la unas todavía: no pude comprobar si hay choques. Hace falta git 2.38 o superior; actualízalo "
+                    f"antes de unirla a {base}.")
     if choques:
         return paso("choque", f"No la unas todavía. Une {base} a esta rama y resuelve los choques aquí: {_lista(choques)}.")
     faltan = _tareas(raiz, rama)
