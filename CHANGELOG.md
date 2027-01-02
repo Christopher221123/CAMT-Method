@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.10.1 — 2026-12-31
+
+- Claude ya no puede escribir «confirmado por ti» por su cuenta. Responde empezando con `confirmo` y entonces lo anota.
+
 ## 0.10.0 — 2026-12-31
 
 - `/camt:comparar` (nueva): compara tecnologías que ya se usan en producción, con datos y enlaces buscados en internet, y recomienda una. Tú decides.

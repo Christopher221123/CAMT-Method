@@ -124,7 +124,7 @@ Git no permite tener a la vez `feat/005-acceso` y `feat/005-acceso/login`; por e
 | `carpeta` | Al abrir y antes de editar | Ubica la sesión y evita escribir en la carpeta de otra rama | Bloquea |
 | `principal` | Antes de editar | Hace que Claude trabaje en su propia rama y no en `main` | Bloquea |
 | `git` | Antes de usar la terminal | En git y GitHub, Claude solo consulta y crea ramas o worktrees. Lo demás es de la persona | Bloquea |
-| `supuestos` | Después de editar una spec y al terminar | Rechaza lo que se dio por hecho sin confirmar | Bloquea |
+| `supuestos` | Al editar una spec y al terminar | Rechaza lo que se dio por hecho sin confirmar. Claude solo anota «confirmado por…» si tu pedido empieza con `confirmo` | Bloquea |
 | `respuestas` | Al terminar cada respuesta | Pide a Claude explicar los pasos de git en tu aplicación, sin órdenes de terminal | Bloquea |
 | `metodo` | Antes de usar una skill | Spec Kit dirige y superpowers ayuda, sin repetir trabajo | Bloquea |
 | `modelo` | Al empezar una etapa de Spec Kit | Recomienda un modelo si conviene cambiar | Avisa |
