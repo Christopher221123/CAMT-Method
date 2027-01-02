@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.8.0 — 2026-12-31
+
+- Nueva opción `"pr": true` en `.camt/config.json`: `pasos` aconseja abrir un Pull Request en lugar de unir en `main` desde la aplicación.
+
 ## 0.7.0 — 2026-12-31
 
 - Ramas por niveles: `feat/NNN-nombre` sale de `main` y vuelve a `main`; `tarea/NNN-nombre/parte` sale de su `feat` y vuelve a ella.

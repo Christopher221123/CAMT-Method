@@ -98,6 +98,7 @@ def _paso(raiz, rama, base, lista):
     donde = carpeta["ruta"] if carpeta else None
     hay_github = bool(git("remote", en=raiz))
     remota = git("rev-parse", "--abbrev-ref", rama + "@{upstream}", en=raiz)
+    con_pr = hay_github and bool((configuracion(raiz) or {}).get("pr"))  # a la principal solo se une por Pull Request
 
     def paso(cual, explica, borrar_carpeta=False, borrar_rama=False):
         return {"rama": rama, "carpeta": str(donde) if donde else None, "paso": cual, "explica": explica,
@@ -111,6 +112,8 @@ def _paso(raiz, rama, base, lista):
     if rama == base:
         if detras:
             return paso("pull", f"Haz pull: GitHub tiene {_cuenta(detras, 'commit')} que aquí faltan.")
+        if delante and con_pr:
+            return paso("rama", f"No hagas push de {base}: este proyecto une por Pull Request. Pasa {_cuenta(delante, 'commit')} a una rama nueva.")
         if delante or (hay_github and not remota):
             return paso("push", "Haz push: " + (f"{_cuenta(delante, 'commit')} todavía no están en GitHub." if delante else "esta rama todavía no está en GitHub."))
         return paso("nada", "Está al día.")
@@ -146,6 +149,8 @@ def _paso(raiz, rama, base, lista):
         return paso("seguir", f"No la unas todavía: queda{'n' if faltan > 1 else ''} {_cuenta(faltan, 'tarea')} sin terminar en tasks.md.")
     if hijas:
         return paso("seguir", f"No la unas todavía: faltan por unir a ella {_lista(hijas)}.")
+    if con_pr and destino == base:
+        return paso("pr", f"Si ya la probaste, abre un Pull Request hacia {base} y únelo en GitHub. Si ya lo uniste, haz Fetch y Pull en {base}.")
     return paso("merge", f"Si ya la probaste, haz merge de esta rama en {destino}. No la borres antes.")
 
 
