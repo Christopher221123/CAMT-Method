@@ -1,6 +1,6 @@
 ---
 name: git
-description: Dice qué toca hacer en git en cada momento (commit, push, pull o merge) y qué ramas y worktrees ya se pueden borrar. Úsala cuando la persona pregunte qué sigue, si ya puede unir o borrar algo, cómo guardar su trabajo, o al terminar una tarea o una spec.
+description: Dice qué toca hacer en git en cada momento (commit, push, pull o merge) y qué ramas y worktrees ya se pueden borrar. Úsala cuando la persona pregunte qué sigue, si ya puede unir o borrar algo, cómo guardar su trabajo, qué título, mensaje o descripción ponerle a un commit, o al terminar una tarea o una spec.
 ---
 
 # Qué hacer ahora en git
