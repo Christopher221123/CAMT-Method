@@ -20,6 +20,7 @@ Spec-Driven Development con GitHub Spec Kit:
 | Momento | Se usa |
 |---|---|
 | La idea no está clara | `/camt:entender` y después `/speckit-specify` |
+| Elegir una tecnología | `/camt:comparar`, antes de `/speckit-plan` |
 | Spec, plan y tareas | Spec Kit. No uses `superpowers:brainstorming` ni `superpowers:writing-plans` |
 | Programar | `/speckit-implement`, con `superpowers:test-driven-development` |
 | Algo falla | `superpowers:systematic-debugging`, con dos intentos como máximo. Si el error está en la spec o en el plan, se corrige ahí |

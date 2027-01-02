@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.10.0 — 2026-12-31
+
+- `/camt:comparar` (nueva): compara tecnologías que ya se usan en producción, con datos y enlaces buscados en internet, y recomienda una. Tú decides.
+
 ## 0.9.0 — 2026-12-31
 
 - `/camt:git` usa un formato de commit: título en español con verbo y de 1 a 3 frases, sin prefijos. Dice primero en qué rama estás.
