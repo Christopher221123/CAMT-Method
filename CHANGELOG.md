@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.9.0 — 2026-12-31
+
+- `/camt:git` usa un formato de commit: título en español con verbo y de 1 a 3 frases, sin prefijos. Dice primero en qué rama estás.
+- `/camt:worktree` usa el formato de ramas por niveles y `--desde`. El programa avisa si el nombre no lo sigue.
+
 ## 0.8.2 — 2026-12-31
 
 - `iniciar` en un proyecto que ya usa Pixi ya no manda usar `scripts/pixi`, que no existe.
