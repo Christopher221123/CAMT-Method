@@ -111,4 +111,4 @@ La barrera real es un **ruleset** de GitHub. Se configura una vez, después de q
 6. Con los checks en verde, **Squash and merge** en la página del PR. No unas `main` desde la aplicación.
 7. Vuelve a la aplicación: cambia a `main`, **Fetch origin**, **Pull** y borra la rama.
 
-Si CAMT o `/camt:git` sugieren unir en `main` desde la aplicación, en este repositorio usa el PR.
+`.camt/config.json` tiene `"pr": true`, así que CAMT aconseja el Pull Request. Las versiones instaladas anteriores a 0.8.0 todavía sugieren unir desde la aplicación: ignóralo.
