@@ -32,7 +32,7 @@ QUE = {  # qué se anota de cada hook: el tipo de problema, sin datos
     "guardia": "quiso hacer algo que le toca a la persona en git, o cambiar la rama de un worktree",
     "modelo": "lanzó una etapa con un modelo que no es el recomendado",
     "metodo": "quiso usar una skill de superpowers que repite a Spec Kit",
-    "supuestos": "dejó supuestos sin confirmar",
+    "supuestos": "dejó supuestos sin confirmar o quiso confirmarlos",
     "respuestas": "le dio a la persona órdenes de git para la terminal",
 }
 datos_del_evento = {}
@@ -112,6 +112,7 @@ def main(evento):
     elif evento == "mensaje":
         principal.mensaje(datos)
         proteccion.mensaje(datos)
+        supuestos.mensaje(datos)
         consejo, nuevo = modelo.mensaje(datos), deteccion.mensaje(datos)
         fallos = []
         lugar = intentar(pasos.donde, datos, fallos)
@@ -140,7 +141,7 @@ def main(evento):
         if persona:
             decir(persona="\n".join(persona))
     elif evento == "antes":
-        return resolver("PreToolUse", (metodo.antes, modelo.antes, proteccion.antes, carpeta.antes, principal.antes, guardia.antes), datos)
+        return resolver("PreToolUse", (metodo.antes, modelo.antes, proteccion.antes, supuestos.antes, carpeta.antes, principal.antes, guardia.antes), datos)
     elif evento == "despues":
         if datos.get("tool_name") in ("EnterWorktree", "ExitWorktree"):
             carpeta.olvidar(datos)
