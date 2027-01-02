@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.6.3 — 2026-12-31
+
+- El hook `git` ya no se salta con `git fetch . rama:main`, ni con `git push` dentro de `if`, `while`, `timeout`, `nice`, `xargs`, `find -exec`, backticks o `$(…)`.
+
 ## 0.6.2 — 2026-12-31
 
 - Claude ya no puede apagar ni debilitar los hooks: ni editando `.camt/config.json`, ni desde la terminal. Solo tú, o escribiendo `permito hooks` en tu pedido.

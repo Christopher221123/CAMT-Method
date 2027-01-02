@@ -4,6 +4,7 @@ Es una lista de lo permitido: una orden que no esté aquí se bloquea. Es un rec
 script por dentro ni las herramientas de otros plugins que se conecten a GitHub.
 """
 import re
+import shlex
 from pathlib import Path
 
 from carpeta import ordenes
@@ -51,6 +52,10 @@ def buscar(comando, raiz, nivel=0):
     for orden, _ in ordenes(comando, Path(raiz)):
         programa, resto = orden[0].rsplit("/", 1)[-1], orden[1:]
         dentro = None
+        if programa == "find":  # «find … -exec ORDEN ;» ejecuta esa orden
+            i = next((i for i, a in enumerate(resto) if a in ("-exec", "-execdir", "-ok", "-okdir")), None)
+            if i is not None:
+                dentro = shlex.join(resto[i + 1:])
         if programa == "eval":
             dentro = " ".join(resto)
         elif programa in TERMINALES:
@@ -75,6 +80,14 @@ def _gh(args):
     return "gh " + " ".join(palabras[:2])
 
 
+def _mueve_rama(arg):
+    """Si «origen:destino» escribe en una rama local. Las direcciones de un servidor y refs/remotes no lo hacen."""
+    if ":" not in arg or "://" in arg or "@" in arg or arg.endswith(".git"):
+        return False
+    destino = arg.rsplit(":", 1)[1]
+    return bool(destino) and not destino.startswith("refs/remotes/")
+
+
 def _git(resto):
     while resto and resto[0].startswith("-"):
         resto = resto[2 if resto[0] in CON_VALOR else 1:]
@@ -87,7 +100,7 @@ def _git(resto):
         "checkout": len(args) == 2 and args[0] == "-b",
         "branch": not any(re.match(r"-\w*[dDmMcCfu]|--(delete|move|copy|force|set-upstream|unset|edit)", a) for a in args),
         "worktree": palabras[:1] == ["list"] or palabras[:1] == ["add"] and not {"-B", "-f", "--force"} & set(args),
-        "fetch": not any(":" in a and "/" not in a.split(":")[0] and "@" not in a and "://" not in a for a in palabras),
+        "fetch": not any(_mueve_rama(a) for a in palabras),
         "remote": not palabras or palabras[0] in ("show", "get-url"),
         "config": palabras[:1] in (["get"], ["list"]) or any(a in ("--get", "--get-all", "--get-regexp", "--list", "-l") for a in args)
         or len(palabras) == 1 and not any(a.startswith(("--unset", "--edit", "-e", "--remove")) for a in args),
