@@ -101,6 +101,7 @@ yay -S desktop-plus-bin
 | `/camt:iniciar` | Prepara un proyecto. También se activa al decir «vamos a iniciar un proyecto» |
 | `/camt:hooks` | Revisa los hooks que ya existen, los actualiza y enseña nuevos |
 | `/camt:entender` | Analiza un pedido: contradicciones, huecos y preguntas antes de la spec |
+| `/camt:comparar` | Compara tecnologías en producción con fuentes de internet y recomienda una |
 | `/camt:worktree` | Abre otra rama en su propia carpeta |
 | `/camt:git` | Dice cuándo hacer commit, push o merge, y qué se puede borrar |
 | `/camt:modelo` | Recomienda el modelo de Claude para cada tarea |
