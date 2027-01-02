@@ -20,6 +20,7 @@ from pasos import ignorados
 
 NOMBRE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)*")
 NUMERO = re.compile(r"(\d{3,})-")
+FORMATO = re.compile(r"(feat/)?\d{3,}-[\w-]+|tarea/\d{3,}-[\w-]+/[\w-]+|prueba-[\w-]+")
 
 
 def activar(raiz):
@@ -136,6 +137,8 @@ def crear(raiz, nombre, para_claude=False, desde_rama=None):
     atras = git("rev-list", "--count", f"{base}..origin/{base}", en=raiz)
     if desde == base and atras not in ("", "0"):
         print(f"Atención: tu {base} está {atras} commits por detrás de la última copia descargada de GitHub.")
+    if not existe and not FORMATO.fullmatch(nombre):
+        print("Atención: el formato de las ramas es feat/NNN-nombre, tarea/NNN-nombre/parte o prueba-nombre.")
     print("Falta:    instalar las dependencias en esa carpeta y " + ("entrar con EnterWorktree." if para_claude else "abrirla en Claude."))
     return 0
 

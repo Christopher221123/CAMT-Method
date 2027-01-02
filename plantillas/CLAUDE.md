@@ -36,5 +36,7 @@ Todo con Pixi: `{{pixi}} run <comando>`. No instales nada global.
 Los commits, push, merge y borrados los hace {{persona}} en GitHub Desktop (en Linux, Desktop Plus). Tú no trabajas en `main`: puedes crear ramas y worktrees sin pedir permiso.
 Al terminar un trabajo, dile qué sigue con `/camt:git`: qué guardar y con qué mensaje, si ya puede unir y qué puede borrar.
 
+Formato: ramas `feat/NNN-nombre` (de `main`) y `tarea/NNN-nombre/parte` (de su `feat`). Commits con título en español que empieza con verbo («Añade…»), de 1 a 3 frases de descripción y sin prefijos.
+
 ## Documentación
 Si cambian las carpetas, los comandos, las variables o la forma de encender el proyecto, actualiza `README.md` en el mismo trabajo.
