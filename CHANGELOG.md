@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.6.2 — 2026-12-31
+
+- Claude ya no puede apagar ni debilitar los hooks: ni editando `.camt/config.json`, ni desde la terminal. Solo tú, o escribiendo `permito hooks` en tu pedido.
+- Un `.camt/config.json` roto ya no apaga los hooks: actúan como en un proyecto recién activado y avisan.
+
 ## 0.6.1 — 2026-12-31
 
 - Un modo mal escrito en `.camt/config.json` ahora cuenta como `bloquea` y se avisa para corregirlo. Antes dejaba pasar `git commit`.

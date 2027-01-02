@@ -177,7 +177,8 @@ CAMT-Method/
 - **Un solo programa por momento.** Claude Code ejecuta en paralelo los hooks de un mismo evento; así se conserva el orden y se juntan los avisos.
 - **Configuración:** `.camt/config.json` en cada proyecto, con los hooks activos, el modo de cada uno, los comandos de prueba, los puertos y las secciones del README. Sin ese archivo solo actúa el aviso del asesor.
 - **Commit (todavía no existe):** un archivo corto en `.githooks/` llama a la versión instalada del plugin. Si no la encuentra, detiene el commit y explica cómo instalarla.
-- **Errores propios:** si un hook de Claude falla por un error interno, avisa y deja continuar, y los demás siguen actuando. Un modo mal escrito cuenta como `bloquea` y se avisa. La revisión del commit sí se detiene.
+- **Errores propios:** si un hook de Claude falla por un error interno, avisa y deja continuar, y los demás siguen actuando. Un modo mal escrito cuenta como `bloquea` y se avisa; un `config.json` roto actúa como un proyecto recién activado y se avisa.
+- **Protección de la configuración:** Claude no apaga ni debilita hooks (`proteccion.py`). La persona lo permite por pedido con `permito hooks`. Es un control contra descuidos: no mira lo que hace un script. La revisión del commit sí se detiene.
 - **Sin vueltas infinitas:** cada control al terminar puede devolver el trabajo a Claude una sola vez por el mismo problema. Si sigue, se le informa a la persona.
 - **Actualizar:** `claude plugin update`. La actualización automática viene apagada en los catálogos propios.
 
