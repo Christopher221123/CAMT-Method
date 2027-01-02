@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from comun import SE_REINSTALA, Aviso, carpetas, configuracion, ficha, git, modo, origen, raiz_de, rama_principal, trabajo_ajeno
+from comun import SE_REINSTALA, Aviso, carpetas, configuracion, ficha, git, modo, origen, persona, raiz_de, rama_principal, trabajo_ajeno
 
 
 def _lista(archivos, tope=5):
@@ -158,6 +158,30 @@ def todas(raiz):
     lista, base = carpetas(raiz), rama_principal(raiz)
     ramas = git("for-each-ref", "--format=%(refname:short)", "refs/heads", en=raiz).splitlines()
     return [de_rama(raiz, r, base, lista) for r in sorted(ramas, key=lambda r: (r != base, r))]
+
+
+def _pendiente(raiz, datos):
+    return ficha(raiz, "aviso-" + str(datos.get("session_id")))
+
+
+def guardar_aviso(datos, texto):
+    """El aviso de fin de respuesta solo lo ve la persona: se guarda para dárselo a Claude en el siguiente pedido."""
+    raiz = raiz_de(datos.get("cwd") or ".")
+    if raiz:
+        _pendiente(raiz, datos).write_text(texto, encoding="utf-8")
+
+
+def aviso_pendiente(datos):
+    raiz = raiz_de(datos.get("cwd") or ".")
+    if not raiz or (datos.get("prompt") or "").lstrip().startswith("<") or configuracion(raiz) is None:
+        return None
+    nota = _pendiente(raiz, datos)
+    if not nota.is_file():
+        return None
+    texto = nota.read_text(encoding="utf-8")
+    nota.unlink()
+    return (f"Al terminar tu respuesta anterior CAMT avisó: «{texto}». {persona(configuracion(raiz))} quizá no lo vio: "
+            "si sigue valiendo, díselo en tu respuesta.")
 
 
 def donde(datos):

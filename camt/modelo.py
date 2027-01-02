@@ -26,8 +26,20 @@ def anotar(datos, nuevo):
         ficha(raiz, "modelo-" + str(datos.get("session_id"))).write_text(str(nuevo), encoding="utf-8")
 
 
+def antes(datos):
+    """La etapa que lanza Claude como skill, que la persona no escribe."""
+    if datos.get("tool_name") != "Skill":
+        return None
+    skill = str((datos.get("tool_input") or {}).get("skill") or "")
+    consejo = _consejo(datos, ORDEN.match("/" + skill))
+    return ("avisa", consejo + " Díselo a la persona en tu respuesta.") if consejo else None
+
+
 def mensaje(datos):
-    m = ORDEN.match(datos.get("prompt") or "")
+    return _consejo(datos, ORDEN.match(datos.get("prompt") or ""))
+
+
+def _consejo(datos, m):
     raiz = raiz_de(datos.get("cwd") or ".") if m and m.group(1) in ETAPAS else None
     if not raiz or modo(configuracion(raiz), "modelo") == "apagado":
         return None
