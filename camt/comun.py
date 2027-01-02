@@ -12,6 +12,7 @@ MAX_CARPETAS = 100
 SE_REINSTALA = {".pixi", ".tools", "node_modules", "vendor", "__pycache__", ".venv", "build", "dist", "target"}
 INICIAL = {"persona": "la persona", "hooks": {"carpeta": "bloquea", "principal": "bloquea", "git": "bloquea", "supuestos": "bloquea", "respuestas": "bloquea", "metodo": "bloquea", "modelo": "avisa", "pasos": "avisa"}}
 MODOS = ("bloquea", "avisa", "apagado")
+TAREA = re.compile(r"tarea/(\d{3,}-[^/]+)/[^/]+")  # tercer nivel: sale de feat/NNN-nombre
 mal_escritos = []  # modos inválidos vistos en esta ejecución, para avisar
 DISPONIBLES = {
     "carpeta": "evita que Claude escriba en la carpeta de otra rama",
@@ -92,6 +93,19 @@ def rama_principal(raiz):
         if rama and git("rev-parse", "--verify", "-q", "refs/heads/" + rama, en=raiz):
             return rama
     return "HEAD"
+
+
+def origen(raiz, rama):
+    """La rama de la que salió `rama` y a la que vuelve: la anotada, la que dice su nombre o la principal."""
+    principal = rama_principal(raiz)
+    if rama == principal:
+        return principal
+    anotada = git("config", f"branch.{rama}.camt-origen", en=raiz)  # git lo borra junto con la rama
+    nombre = TAREA.fullmatch(rama)
+    for otra in (anotada, "feat/" + nombre.group(1) if nombre else ""):
+        if otra and otra != rama and git("rev-parse", "--verify", "-q", "refs/heads/" + otra, en=raiz):
+            return otra
+    return principal
 
 
 def _heredada(raiz):

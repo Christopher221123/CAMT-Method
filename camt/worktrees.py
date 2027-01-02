@@ -4,6 +4,7 @@
   activar             prepara el proyecto para usar los hooks de camt
   crear NOMBRE        crea la rama NOMBRE en ../<proyecto>-worktrees/NOMBRE (una barra pasa a guion)
   crear NOMBRE --claude   lo mismo en .claude/worktrees/, donde Claude puede entrar sin pedir permiso
+  crear NOMBRE --desde RAMA   la rama sale de RAMA y vuelve a ella; tarea/NNN-x/parte ya sale de feat/NNN-x
   lista               muestra las carpetas, sus ramas, sus cambios y sus puertos
   revisar NOMBRE      dice qué se perdería al borrar esa carpeta. Nunca borra
 """
@@ -13,7 +14,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from comun import Aviso, carpetas, git, puertos, raiz_de, rama_principal, trabajo_ajeno
+from comun import TAREA, Aviso, carpetas, git, origen, puertos, raiz_de, rama_principal, trabajo_ajeno
 from inventario import aviso_repetidos, inicial
 from pasos import ignorados
 
@@ -86,7 +87,7 @@ def ocultar_a_git(raiz):
         p.write_text(texto + ("" if not texto or texto.endswith("\n") else "\n") + ".claude/worktrees/\n", encoding="utf-8")
 
 
-def crear(raiz, nombre, para_claude=False):
+def crear(raiz, nombre, para_claude=False, desde_rama=None):
     if not NOMBRE.fullmatch(nombre):
         raise Aviso("El nombre solo puede llevar letras sin tilde, números, guiones y barras. Ejemplo: 004-lectura-en-voz")
     lista = carpetas(raiz)
@@ -105,11 +106,15 @@ def crear(raiz, nombre, para_claude=False):
     destino = junto / nombre.replace("/", "-")
     if destino.exists():
         raise Aviso(f"Ya existe {destino}. No lo toqué.")
+    existe = git("rev-parse", "--verify", "-q", "refs/heads/" + nombre, en=raiz)
+    tarea = TAREA.fullmatch(nombre)
+    base = desde_rama or ("feat/" + tarea.group(1) if tarea else rama_principal(raiz))
+    if not existe and not git("rev-parse", "--verify", "-q", "refs/heads/" + base, en=raiz) and (desde_rama or tarea):
+        raise Aviso(f"No existe la rama {base}. Créala primero: {nombre} sale de ella y vuelve a ella.")
     destino.parent.mkdir(parents=True, exist_ok=True)
     if para_claude:
         ocultar_a_git(raiz)
-    base = rama_principal(raiz)
-    if git("rev-parse", "--verify", "-q", "refs/heads/" + nombre, en=raiz):
+    if existe:
         git("worktree", "add", str(destino), nombre, en=raiz, falla=True)
         desde = "la rama que ya existía"
     elif git("rev-parse", "--verify", "-q", "refs/remotes/origin/" + nombre, en=raiz):
@@ -117,6 +122,7 @@ def crear(raiz, nombre, para_claude=False):
         desde = "la rama que estaba en GitHub"
     else:
         git("worktree", "add", "--no-track", "-b", nombre, str(destino), base, en=raiz, falla=True)
+        git("config", f"branch.{nombre}.camt-origen", base, en=raiz, falla=True)
         desde = base
     copiados = copiar_locales(principal, destino)
     persona, claude = puertos(destino)
@@ -148,7 +154,7 @@ def revisar(raiz, nombre):
     c = next((c for c in lista[1:] if nombre in (c["rama"], c["ruta"].name)), None)
     if not c:
         raise Aviso(f"No hay otra carpeta con la rama {nombre}. Mira las que hay con «lista».")
-    w, base, perder = c["ruta"], rama_principal(raiz), []
+    w, base, perder = c["ruta"], origen(raiz, c["rama"]), []
     ajeno = trabajo_ajeno(raiz, c, lista)
     if ajeno:
         perder.append(f"La carpeta es de la rama {ajeno}, pero tiene abierta {c['rama']}: comprueba de qué trabajo es.")
@@ -178,10 +184,15 @@ def main(args):
             return activar(raiz)
         if args == ["lista"]:
             return mostrar(raiz)
-        if len(args) == 3 and args[0] == "crear" and args[2] == "--claude":
-            return crear(raiz, args[1], True)
-        if len(args) == 2 and args[0] in ("crear", "revisar"):
-            return {"crear": crear, "revisar": revisar}[args[0]](raiz, args[1])
+        if args[:1] == ["crear"] and len(args) >= 2:
+            resto, desde = args[2:], None
+            if "--desde" in resto[:-1]:
+                i = resto.index("--desde")
+                desde, resto = resto[i + 1], resto[:i] + resto[i + 2:]
+            if resto in ([], ["--claude"]):
+                return crear(raiz, args[1], bool(resto), desde)
+        if len(args) == 2 and args[0] == "revisar":
+            return revisar(raiz, args[1])
         print(__doc__.strip(), file=sys.stderr)
     except Aviso as e:
         print(e, file=sys.stderr)
