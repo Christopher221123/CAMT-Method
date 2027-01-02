@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from comun import SE_REINSTALA, Aviso, carpetas, configuracion, ficha, git, modo, origen, raiz_de, rama_principal, trabajo_ajeno
+from comun import SE_REINSTALA, Aviso, carpetas, configuracion, ficha, git, modo, origen, persona, raiz_de, rama_principal, trabajo_ajeno
 
 
 def _lista(archivos, tope=5):
@@ -98,6 +98,7 @@ def _paso(raiz, rama, base, lista):
     donde = carpeta["ruta"] if carpeta else None
     hay_github = bool(git("remote", en=raiz))
     remota = git("rev-parse", "--abbrev-ref", rama + "@{upstream}", en=raiz)
+    con_pr = hay_github and bool((configuracion(raiz) or {}).get("pr"))  # a la principal solo se une por Pull Request
 
     def paso(cual, explica, borrar_carpeta=False, borrar_rama=False):
         return {"rama": rama, "carpeta": str(donde) if donde else None, "paso": cual, "explica": explica,
@@ -111,6 +112,8 @@ def _paso(raiz, rama, base, lista):
     if rama == base:
         if detras:
             return paso("pull", f"Haz pull: GitHub tiene {_cuenta(detras, 'commit')} que aquí faltan.")
+        if delante and con_pr:
+            return paso("rama", f"No hagas push de {base}: este proyecto une por Pull Request. Pasa {_cuenta(delante, 'commit')} a una rama nueva.")
         if delante or (hay_github and not remota):
             return paso("push", "Haz push: " + (f"{_cuenta(delante, 'commit')} todavía no están en GitHub." if delante else "esta rama todavía no está en GitHub."))
         return paso("nada", "Está al día.")
@@ -146,6 +149,8 @@ def _paso(raiz, rama, base, lista):
         return paso("seguir", f"No la unas todavía: queda{'n' if faltan > 1 else ''} {_cuenta(faltan, 'tarea')} sin terminar en tasks.md.")
     if hijas:
         return paso("seguir", f"No la unas todavía: faltan por unir a ella {_lista(hijas)}.")
+    if con_pr and destino == base:
+        return paso("pr", f"Si ya la probaste, abre un Pull Request hacia {base} y únelo en GitHub. Si ya lo uniste, haz Fetch y Pull en {base}.")
     return paso("merge", f"Si ya la probaste, haz merge de esta rama en {destino}. No la borres antes.")
 
 
@@ -153,6 +158,30 @@ def todas(raiz):
     lista, base = carpetas(raiz), rama_principal(raiz)
     ramas = git("for-each-ref", "--format=%(refname:short)", "refs/heads", en=raiz).splitlines()
     return [de_rama(raiz, r, base, lista) for r in sorted(ramas, key=lambda r: (r != base, r))]
+
+
+def _pendiente(raiz, datos):
+    return ficha(raiz, "aviso-" + str(datos.get("session_id")))
+
+
+def guardar_aviso(datos, texto):
+    """El aviso de fin de respuesta solo lo ve la persona: se guarda para dárselo a Claude en el siguiente pedido."""
+    raiz = raiz_de(datos.get("cwd") or ".")
+    if raiz:
+        _pendiente(raiz, datos).write_text(texto, encoding="utf-8")
+
+
+def aviso_pendiente(datos):
+    raiz = raiz_de(datos.get("cwd") or ".")
+    if not raiz or (datos.get("prompt") or "").lstrip().startswith("<") or configuracion(raiz) is None:
+        return None
+    nota = _pendiente(raiz, datos)
+    if not nota.is_file():
+        return None
+    texto = nota.read_text(encoding="utf-8")
+    nota.unlink()
+    return (f"Al terminar tu respuesta anterior CAMT avisó: «{texto}». {persona(configuracion(raiz))} quizá no lo vio: "
+            "si sigue valiendo, díselo en tu respuesta.")
 
 
 def donde(datos):
