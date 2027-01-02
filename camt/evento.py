@@ -30,6 +30,7 @@ QUE = {  # qué se anota de cada hook: el tipo de problema, sin datos
     "principal": "quiso trabajar en la rama principal",
     "proteccion": "quiso apagar o debilitar un hook",
     "guardia": "quiso hacer algo que le toca a la persona en git, o cambiar la rama de un worktree",
+    "modelo": "lanzó una etapa con un modelo que no es el recomendado",
     "metodo": "quiso usar una skill de superpowers que repite a Spec Kit",
     "supuestos": "dejó supuestos sin confirmar",
     "respuestas": "le dio a la persona órdenes de git para la terminal",
@@ -115,7 +116,8 @@ def main(evento):
         fallos = []
         lugar = intentar(pasos.donde, datos, fallos)
         persona = (["CAMT: " + consejo] if consejo else []) + fallos + de_configuracion(datos)
-        contexto = "\n".join(t for t in (nuevo or consejo, lugar) if t)
+        anterior = intentar(pasos.aviso_pendiente, datos, fallos)
+        contexto = "\n".join(t for t in (nuevo or consejo, lugar, anterior) if t)
         if contexto or persona:
             decir("UserPromptSubmit", contexto=contexto, persona="\n".join(persona))
     elif evento == "modelo":
@@ -133,11 +135,12 @@ def main(evento):
         texto = intentar(pasos.al_terminar, datos, fallos)
         if texto:
             informe.anotar(datos, "pasos", "aviso", texto.split(": ", 1)[-1].split(".")[0].split(" (")[0])
+            intentar(lambda d: pasos.guardar_aviso(d, texto), datos, fallos)
         persona = ([texto] if texto else []) + fallos + de_configuracion(datos)
         if persona:
             decir(persona="\n".join(persona))
     elif evento == "antes":
-        return resolver("PreToolUse", (metodo.antes, proteccion.antes, carpeta.antes, principal.antes, guardia.antes), datos)
+        return resolver("PreToolUse", (metodo.antes, modelo.antes, proteccion.antes, carpeta.antes, principal.antes, guardia.antes), datos)
     elif evento == "despues":
         if datos.get("tool_name") in ("EnterWorktree", "ExitWorktree"):
             carpeta.olvidar(datos)
