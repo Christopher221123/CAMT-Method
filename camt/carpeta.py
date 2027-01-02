@@ -12,7 +12,12 @@ from comun import cambiados, carpetas, configuracion, duena, en_uso, ficha, git,
 
 CAMBIAN = {"rm", "mv", "tee", "truncate", "touch", "chmod", "chown", "rmdir", "mkdir", "unlink"}  # cualquier argumento
 COPIAN = {"cp", "rsync", "install", "ln"}  # solo el destino, que va al final
-PREFIJOS = {"env", "command", "sudo", "nohup", "time", "exec", "then", "do", "else", "{", "!"}
+PREFIJOS = {"env", "command", "sudo", "nohup", "time", "exec", "then", "do", "else", "{", "!", "if", "elif", "while", "until",
+            "setsid", "builtin"}
+# Programas que ejecutan otra orden: cuáles de sus opciones llevan un valor aparte.
+ENVOLTORIOS = {"timeout": {"-s", "-k", "--signal", "--kill-after"}, "nice": {"-n", "--adjustment"}, "ionice": {"-c", "-n", "-p"},
+               "stdbuf": {"-i", "-o", "-e"}, "xargs": {"-n", "-P", "-L", "-I", "-d", "-E", "-s", "-a"}, "env": {"-u", "--unset", "-C"},
+               "sudo": {"-u", "-g", "-C", "-D"}, "time": set(), "command": set(), "exec": {"-a"}, "nohup": set(), "setsid": set()}
 GIT_LEE = {"status", "log", "diff", "show", "branch", "rev-parse", "ls-files", "ls-tree", "blame", "grep", "fetch", "remote",
            "config", "worktree", "merge-base", "rev-list", "describe", "shortlog", "cat-file", "for-each-ref", "reflog"}
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n.*?\n\s*\2(?=\n|$)", re.S)
@@ -134,9 +139,60 @@ def _motivo(ajena, mia):
             "si de verdad va en la otra, dile a la persona que abra Claude en esa carpeta. Leer sí se puede.")
 
 
-def ordenes(comando, cwd):
+def _desenvolver(orden):
+    """La orden que de verdad se ejecuta, sin lo que va delante: «timeout 60 git push» es «git push»."""
+    while orden:
+        programa = orden[0].rsplit("/", 1)[-1]
+        if re.match(r"\w+=", orden[0]) or orden[0] in PREFIJOS and programa not in ENVOLTORIOS:
+            orden = orden[1:]
+            continue
+        if programa not in ENVOLTORIOS:
+            break
+        con_valor, resto = ENVOLTORIOS[programa], orden[1:]
+        while resto and resto[0].startswith("-"):
+            resto = resto[2 if resto[0] in con_valor else 1:]
+        if programa == "timeout":
+            resto = resto[1:]  # la duración
+        if programa == "xargs" and resto:
+            resto = resto + ["{}"]  # lo que llegue por la entrada se añade al final
+        orden = resto
+    return orden
+
+
+def _sustituciones(comando):
+    """Lo que la terminal ejecuta dentro de `…` o $(…). Entre comillas simples no ejecuta nada."""
+    i, simples, dobles = 0, False, False
+    while i < len(comando):
+        c = comando[i]
+        if simples:
+            simples = c != "'"
+        elif c == "\\":
+            i += 1
+        elif c == '"':
+            dobles = not dobles
+        elif c == "'" and not dobles:
+            simples = True
+        elif c == "`":
+            fin = comando.find("`", i + 1)
+            if fin > 0:
+                yield comando[i + 1:fin]
+                i = fin
+        elif comando.startswith("$(", i) and not comando.startswith("$((", i):
+            nivel, fin = 1, i + 2
+            while fin < len(comando) and nivel:
+                nivel += {"(": 1, ")": -1}.get(comando[fin], 0)
+                fin += 1
+            yield comando[i + 2:fin - 1 if not nivel else fin]
+            i = fin - 1
+        i += 1
+
+
+def ordenes(comando, cwd, nivel=0):
     """Cada orden simple con la carpeta donde se ejecuta, siguiendo los `cd`."""
     comando = HEREDOC.sub(lambda m: m.group(3) + "\n", comando)
+    if nivel < 4:
+        for dentro in _sustituciones(comando):
+            yield from ordenes(dentro, cwd, nivel + 1)
     lex = shlex.shlex(comando.replace("\n", " ; "), posix=True, punctuation_chars=";&|()<>")
     lex.whitespace_split = True
     lex.commenters = ""
@@ -147,8 +203,7 @@ def ordenes(comando, cwd):
     actual = []
     for p in palabras + [";"]:
         if p and set(p) <= set(";&|()"):
-            while actual and (actual[0] in PREFIJOS or re.match(r"\w+=", actual[0])):
-                actual = actual[1:]
+            actual = _desenvolver(actual)
             if actual:
                 if actual[0] == "cd":
                     cwd = cwd / Path(actual[1] if len(actual) > 1 else "~").expanduser()
