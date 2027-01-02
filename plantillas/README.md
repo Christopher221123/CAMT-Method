@@ -22,23 +22,16 @@
 Las herramientas se instalan dentro de esta carpeta con Pixi, nada global:
 
 ```bash
-scripts/pixi install
+{{pixi}} install
 ```
-
-Para verlas en una ventana:
-
-```bash
-scripts/pixi-gui
-```
-
+{{gui}}
 ## Estructura del repositorio
 
 ```text
 .
 ├── .camt/       # hooks activos en este proyecto
 ├── .specify/    # principios y plantillas de Spec Kit
-├── specs/       # qué se construye, su plan y sus tareas
-└── scripts/     # pixi del proyecto
+{{arbol}}
 ```
 
 ## Pruebas
