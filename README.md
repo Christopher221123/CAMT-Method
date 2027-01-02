@@ -106,6 +106,16 @@ yay -S desktop-plus-bin
 | `/camt:modelo` | Recomienda el modelo de Claude para cada tarea |
 | `/camt:informe` | Resume los problemas que hubo al usar CAMT, para mejorarlo |
 
+## Ramas por niveles
+
+| Nivel | Rama | Sale de y vuelve a | Cómo se une |
+|---|---|---|---|
+| 1 | `main` | — | — |
+| 2 | `feat/005-acceso` | `main` | Pull Request o merge |
+| 3 | `tarea/005-acceso/login` | `feat/005-acceso` | Merge en GitHub Desktop |
+
+Git no permite tener a la vez `feat/005-acceso` y `feat/005-acceso/login`; por eso el tercer nivel empieza por `tarea/`. La carpeta de cada worktree lleva el mismo nombre con guiones: `tarea-005-acceso-login`. CAMT anota de qué rama salió cada una y te dice en cuál estás. Una rama sin ese formato vuelve a `main`, salvo que se cree con `--desde`.
+
 ## Hooks
 
 | Hook | Cuándo actúa | Qué hace | Modo inicial |

@@ -8,7 +8,7 @@ import shlex
 import time
 from pathlib import Path
 
-from comun import cambiados, carpetas, configuracion, duena, en_uso, ficha, git, modo, puertos, raiz_de, rama_principal, sesion_de, trabajo_ajeno
+from comun import cambiados, carpetas, configuracion, duena, en_uso, ficha, git, modo, origen, puertos, raiz_de, rama_principal, sesion_de, trabajo_ajeno
 
 CAMBIAN = {"rm", "mv", "tee", "truncate", "touch", "chmod", "chown", "rmdir", "mkdir", "unlink"}  # cualquier argumento
 COPIAN = {"cp", "rsync", "install", "ln"}  # solo el destino, que va al final
@@ -64,7 +64,8 @@ def al_abrir(datos):
     mia = carpeta_de_sesion(datos, lista)
     persona, claude = puertos(mia, lista)
     rama = next(c["rama"] for c in lista if c["ruta"] == mia)
-    texto = [f"Carpeta: {mia}", f"Rama: {rama}", f"Spec activa: {_spec(mia) or 'ninguna'}",
+    vuelve = origen(raiz, rama)
+    texto = [f"Carpeta: {mia}", f"Rama: {rama}" + ("" if vuelve == rama else f" (sale de y vuelve a {vuelve})"), f"Spec activa: {_spec(mia) or 'ninguna'}",
              f"Puertos: {persona} para el servidor de la persona, {claude} para el de Claude"]
     ajeno = trabajo_ajeno(raiz, next(c for c in lista if c["ruta"] == mia), lista)
     if ajeno:

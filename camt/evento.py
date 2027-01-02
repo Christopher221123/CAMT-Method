@@ -112,9 +112,12 @@ def main(evento):
         principal.mensaje(datos)
         proteccion.mensaje(datos)
         consejo, nuevo = modelo.mensaje(datos), deteccion.mensaje(datos)
-        persona = (["CAMT: " + consejo] if consejo else []) + de_configuracion(datos)
-        if nuevo or persona:
-            decir("UserPromptSubmit", contexto=nuevo or consejo, persona="\n".join(persona))
+        fallos = []
+        lugar = intentar(pasos.donde, datos, fallos)
+        persona = (["CAMT: " + consejo] if consejo else []) + fallos + de_configuracion(datos)
+        contexto = "\n".join(t for t in (nuevo or consejo, lugar) if t)
+        if contexto or persona:
+            decir("UserPromptSubmit", contexto=contexto, persona="\n".join(persona))
     elif evento == "modelo":
         modelo.anotar(datos, datos.get("to_model"))
     elif evento == "fin":

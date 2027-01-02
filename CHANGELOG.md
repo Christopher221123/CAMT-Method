@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.7.0 — 2026-12-31
+
+- Ramas por niveles: `feat/NNN-nombre` sale de `main` y vuelve a `main`; `tarea/NNN-nombre/parte` sale de su `feat` y vuelve a ella.
+- `worktrees.py crear` anota de qué rama salió cada una, y acepta `--desde RAMA`.
+- `pasos` aconseja unir en la rama de origen y no deja unir ni borrar una `feat` con tareas pendientes.
+- Fuera de `main`, Claude recibe en cada pedido en qué rama está y a dónde vuelve.
+
 ## 0.6.4 — 2026-12-31
 
 - Con git anterior a 2.38, `pasos` ya no aconseja unir a ciegas: dice que no pudo comprobar los choques.

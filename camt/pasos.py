@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from comun import SE_REINSTALA, Aviso, carpetas, configuracion, ficha, git, modo, raiz_de, rama_principal, trabajo_ajeno
+from comun import SE_REINSTALA, Aviso, carpetas, configuracion, ficha, git, modo, origen, raiz_de, rama_principal, trabajo_ajeno
 
 
 def _lista(archivos, tope=5):
@@ -86,6 +86,12 @@ def de_rama(raiz, rama, base, lista):
     return p
 
 
+def _pendientes(raiz, rama):
+    """Ramas que salieron de `rama` y todavía no volvieron a ella."""
+    ramas = git("for-each-ref", "--format=%(refname:short)", "refs/heads", en=raiz).splitlines()
+    return [r for r in ramas if r != rama and origen(raiz, r) == rama and not _union(raiz, rama, r)[0]]
+
+
 def _paso(raiz, rama, base, lista):
     carpeta = next((c for c in lista if c["rama"] == rama), None)
     principal = bool(carpeta) and carpeta["ruta"] == lista[0]["ruta"]
@@ -109,38 +115,55 @@ def _paso(raiz, rama, base, lista):
             return paso("push", "Haz push: " + (f"{_cuenta(delante, 'commit')} todavía no están en GitHub." if delante else "esta rama todavía no está en GitHub."))
         return paso("nada", "Está al día.")
 
-    unida, choques = _union(raiz, base, rama)
-    if unida and not _tuvo_trabajo(raiz, base, rama):
+    destino = origen(raiz, rama)  # a dónde vuelve: main, o la rama de la que salió
+    hijas = _pendientes(raiz, rama)
+    unida, choques = _union(raiz, destino, rama)
+    if unida and hijas:
+        return paso("seguir", f"No la borres todavía: faltan por unir a ella {_lista(hijas)}.")
+    if unida and not _tuvo_trabajo(raiz, destino, rama):
         return paso("empezar", "Está recién creada, sin commits. Trabaja en ella o bórrala si ya no la necesitas.", True, True)
     if unida:
-        if hay_github and _paso(raiz, base, base, lista)["paso"] in ("push", "pull"):
-            return paso("esperar", f"Ya está unida a {base}, pero no la borres todavía: primero sube {base} a GitHub.")
+        if hay_github and _paso(raiz, destino, base, lista)["paso"] in ("push", "pull"):
+            return paso("esperar", f"Ya está unida a {destino}, pero no la borres todavía: primero sube {destino} a GitHub.")
         if principal:
-            return paso("cambiar", f"Ya está unida. Cambia la carpeta principal a {base} y después borra la rama.")
+            return paso("cambiar", f"Ya está unida. Cambia la carpeta principal a {destino} y después borra la rama.")
         locales = ignorados(donde) if donde else []
         if locales:
             return paso("rescatar", f"Ya está unida, pero su carpeta tiene archivos que git no guarda: {_lista(locales)}. Copia los que "
                         "quieras conservar antes de borrarla.")
-        return paso("borrar", f"Ya está unida a {base}. Puedes borrar " + ("la carpeta y después la rama." if donde else "la rama."), True, True)
+        return paso("borrar", f"Ya está unida a {destino}. Puedes borrar " + ("la carpeta y después la rama." if donde else "la rama."), True, True)
     if detras:
         return paso("pull", f"Haz pull en esta rama: GitHub tiene {_cuenta(detras, 'commit')} que aquí faltan.")
     if hay_github and (not remota or delante):
         return paso("push", "Haz push de esta rama para tener copia en GitHub" + (f": faltan {_cuenta(delante, 'commit')}." if delante else ": todavía no está publicada."))
     if choques is None:
         return paso("revisar", "No la unas todavía: no pude comprobar si hay choques. Hace falta git 2.38 o superior; actualízalo "
-                    f"antes de unirla a {base}.")
+                    f"antes de unirla a {destino}.")
     if choques:
-        return paso("choque", f"No la unas todavía. Une {base} a esta rama y resuelve los choques aquí: {_lista(choques)}.")
+        return paso("choque", f"No la unas todavía. Une {destino} a esta rama y resuelve los choques aquí: {_lista(choques)}.")
     faltan = _tareas(raiz, rama)
     if faltan:
         return paso("seguir", f"No la unas todavía: queda{'n' if faltan > 1 else ''} {_cuenta(faltan, 'tarea')} sin terminar en tasks.md.")
-    return paso("merge", f"Si ya la probaste, haz merge de esta rama en {base}. No la borres antes.")
+    if hijas:
+        return paso("seguir", f"No la unas todavía: faltan por unir a ella {_lista(hijas)}.")
+    return paso("merge", f"Si ya la probaste, haz merge de esta rama en {destino}. No la borres antes.")
 
 
 def todas(raiz):
     lista, base = carpetas(raiz), rama_principal(raiz)
     ramas = git("for-each-ref", "--format=%(refname:short)", "refs/heads", en=raiz).splitlines()
     return [de_rama(raiz, r, base, lista) for r in sorted(ramas, key=lambda r: (r != base, r))]
+
+
+def donde(datos):
+    """Para que Claude sepa, y diga, en qué rama se trabaja y a dónde vuelve."""
+    raiz = raiz_de(datos.get("cwd") or ".")
+    if not raiz or modo(configuracion(raiz), "pasos") == "apagado":
+        return None
+    rama = git("branch", "--show-current", en=raiz)
+    if not rama or rama == rama_principal(raiz):  # en la principal no hay con qué confundirse
+        return None
+    return f"Rama actual: {rama}, que sale de y vuelve a {origen(raiz, rama)}. Nómbrala cuando hables de cambios, commits o merge."
 
 
 def al_terminar(datos):
