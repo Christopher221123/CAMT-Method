@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.8.2 — 2026-12-31
+
+- `iniciar` en un proyecto que ya usa Pixi ya no manda usar `scripts/pixi`, que no existe.
+- Dice «Cambiado» y no «Creado» cuando añade líneas a un `.gitignore` que ya estaba.
+
 ## 0.8.1 — 2026-12-31
 
 - El aviso de `pasos` llega también a Claude en tu siguiente pedido, para que te lo diga.

@@ -49,8 +49,13 @@ def preparar(raiz, tipo, nombre, persona):
             p.chmod(0o755)
         hechos.append(rel)
 
-    valores = {"nombre": nombre, "identificador": identificador(nombre), "persona": persona}
     ya_pixi = usa_pixi(raiz)
+    propio = not ya_pixi or (raiz / "scripts/pixi").exists()  # si no, las guías no pueden mandar a un archivo que no existe
+    specs = "specs/       # qué se construye, su plan y sus tareas"
+    valores = {"nombre": nombre, "identificador": identificador(nombre), "persona": persona,
+               "pixi": "scripts/pixi" if propio else "pixi",
+               "gui": "\nPara verlas en una ventana:\n\n```bash\nscripts/pixi-gui\n```\n" if propio else "",
+               "arbol": f"├── {specs}\n└── scripts/     # pixi del proyecto" if propio else f"└── {specs}"}
     for rel in (() if ya_pixi else ("pixi.toml",)) + ("README.md", "CLAUDE.md"):
         texto = (PLANTILLAS / rel).read_text(encoding="utf-8")
         escribir(rel, re.sub(r"\{\{(\w+)\}\}", lambda m: valores[m.group(1)], texto))
@@ -60,14 +65,15 @@ def preparar(raiz, tipo, nombre, persona):
         escribir("scripts/" + rel, (PLANTILLAS / rel).read_text(encoding="utf-8"), True)
     escribir(".camt/config.json", json.dumps(config, indent=2, ensure_ascii=False) + "\n")
 
+    cambiados = []
     p = raiz / ".gitignore"
     actual = p.read_text(encoding="utf-8") if p.exists() else ""
     faltan = [l for l in IGNORAR if l not in actual.splitlines()]
     if faltan:
         separador = "" if not actual else "\n" if actual.endswith("\n") else "\n\n"
         p.write_text(actual + separador + "# Entorno local y secretos\n" + "\n".join(faltan) + "\n", encoding="utf-8")
-        hechos.append(".gitignore")
-    return hechos, estaban, aviso_repetidos(repetidos) if ".camt/config.json" in hechos else ""
+        (cambiados if actual else hechos).append(".gitignore")
+    return hechos, estaban, cambiados, aviso_repetidos(repetidos) if ".camt/config.json" in hechos else ""
 
 
 def main():
@@ -85,8 +91,10 @@ def main():
         raise Aviso(f"Esta carpeta está dentro de otro repositorio: {raiz}. Ejecútalo en su carpeta principal o fuera de él.")
     if not raiz:
         git("init", "-q", "-b", "main", en=aqui, falla=True)
-    hechos, estaban, repetidos = preparar(aqui, a.tipo, a.nombre or aqui.name, a.persona)
+    hechos, estaban, cambiados, repetidos = preparar(aqui, a.tipo, a.nombre or aqui.name, a.persona)
     print("Creado: " + (", ".join(hechos) or "nada"))
+    if cambiados:
+        print("Cambiado: " + ", ".join(cambiados))
     if estaban:
         print("Ya existía y no lo toqué: " + ", ".join(estaban))
     if repetidos:

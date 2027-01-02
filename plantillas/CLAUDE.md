@@ -30,7 +30,7 @@ Spec-Driven Development con GitHub Spec Kit:
 Aunque una skill lo pida, los commits los hace {{persona}} y ante una duda se pregunta. Si superpowers no está instalado, sigue los mismos pasos sin sus skills.
 
 ## Entorno
-Todo con Pixi: `scripts/pixi run <comando>`. No instales nada global.
+Todo con Pixi: `{{pixi}} run <comando>`. No instales nada global.
 
 ## Git
 Los commits, push, merge y borrados los hace {{persona}} en GitHub Desktop (en Linux, Desktop Plus). Tú no trabajas en `main`: puedes crear ramas y worktrees sin pedir permiso.
